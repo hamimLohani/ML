@@ -19,9 +19,9 @@
 \contentsline {subsection}{\numberline {5.1}The loss landscape}{7}{subsection.5.1}%
 \contentsline {subsection}{\numberline {5.2}What is a gradient?}{8}{subsection.5.2}%
 \contentsline {subsection}{\numberline {5.3}The update rule}{8}{subsection.5.3}%
-\contentsline {subsection}{\numberline {5.4}Learning rate}{9}{subsection.5.4}%
-\contentsline {section}{\numberline {6}Gradient Descent for Simple Linear Regression}{9}{section.6}%
-\contentsline {section}{\numberline {7}One Complete Numerical Update}{10}{section.7}%
+\contentsline {subsection}{\numberline {5.4}Learning rate}{8}{subsection.5.4}%
+\contentsline {section}{\numberline {6}Gradient Descent for Simple Linear Regression}{8}{section.6}%
+\contentsline {section}{\numberline {7}One Complete Numerical Update}{9}{section.7}%
 \contentsline {section}{\numberline {8}Iterations and Convergence}{10}{section.8}%
-\contentsline {section}{\numberline {9}Summary: The Complete Learning Pipeline}{11}{section.9}%
+\contentsline {section}{\numberline {9}Summary: The Complete Learning Pipeline}{10}{section.9}%
 \contentsline {section}{\numberline {10}Key Formula Sheet}{11}{section.10}%

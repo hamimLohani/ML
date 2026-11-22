@@ -1,48 +1,166 @@
+% ==============================================================================
+% Machine Learning & Statistical Theory Notes
+% Linear Regression from Scratch
+% Author: Noted by Md. Inzamamul Lohani (Software Engineering, IIT, DU)
+% Architecture: Article-based Notes with Section / Subsection Hierarchy
+% Compile: pdflatex linear_regression_from_scratch.tex && pdflatex linear_regression_from_scratch.tex
+% ==============================================================================
+
 \documentclass[11pt,a4paper]{article}
 
-% Compile with: pdflatex linear_regression_from_scratch.tex
-\usepackage[margin=1in,headheight=14pt]{geometry}
-\usepackage{amsmath,amssymb,mathtools}
-\usepackage{booktabs,array}
-\usepackage{graphicx}
-\usepackage{float}
-\usepackage{xcolor}
-\usepackage{hyperref}
-\usepackage{enumitem}
-\usepackage{fancyhdr}
+% ==================== Core Packages ====================
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=25mm,headheight=15pt]{geometry}
 \usepackage{microtype}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage[section]{placeins}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\usepackage{caption}
 
+% Number equations per section (e.g., (1.1), (1.2))
+\numberwithin{equation}{section}
+
+% ==================== Color Palette ====================
+\definecolor{Navy}{HTML}{17324D}        % Primary headings, main emphasis
+\definecolor{Blue}{HTML}{2878B5}        % Secondary headings, key idea frame
+\definecolor{Teal}{HTML}{168477}        % Sub-headings, intuition frame
+\definecolor{Gold}{HTML}{D18B26}        % Warnings, alerts frame
+\definecolor{PaleBlue}{HTML}{EDF5FB}    % Key idea background
+\definecolor{PaleTeal}{HTML}{EAF6F3}    % Intuition background
+\definecolor{PaleGold}{HTML}{FFF6E6}    % Warning background
+\definecolor{Ink}{HTML}{263238}         % Body text
+\definecolor{Muted}{HTML}{61717D}       % Headers, footers, meta text
+\definecolor{CodeBg}{HTML}{F7F8FA}      % Code block background
+\definecolor{CodeGreen}{HTML}{236E41}   % Code comments
+\definecolor{CodePurple}{HTML}{73378C}  % Code strings
+
+% ==================== Topic & Metadata Definition ====================
+\newcommand{\topicname}{Linear Regression}
+
+% ==================== Hyperlink Setup ====================
 \hypersetup{
   colorlinks=true,
-  linkcolor=blue!60!black,
-  urlcolor=blue!60!black,
-  pdftitle={Linear Regression from Scratch with Gradient Descent},
-  pdfauthor={Noted by Md. Inzamamul Lohani, Software Engineering, IIT, DU}
+  linkcolor=Navy,
+  urlcolor=Blue,
+  citecolor=Teal,
+  pdftitle={\topicname\ from Scratch with Gradient Descent},
+  pdfauthor={Md. Inzamamul Lohani}
 }
-\pagestyle{fancy}
-\fancyhf{}
-\lhead{Linear Regression}
-\rhead{Linear Regression}
-\cfoot{\thepage}
+
+% Paragraph & list spacing
 \setlength{\parskip}{5pt}
 \setlength{\parindent}{0pt}
+\setlist[itemize]{leftmargin=1.5em,itemsep=2pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=1.7em,itemsep=3pt,topsep=3pt}
+\captionsetup{font=small,labelfont=bf}
 
+% ==================== Styled Callout Boxes ====================
+\newtcolorbox{keyidea}[1][]{
+  enhanced,breakable,
+  colback=PaleBlue,colframe=Blue,
+  boxrule=.7pt,arc=2mm,
+  left=3.5mm,right=3.5mm,top=2.5mm,bottom=2.5mm,
+  title=Key idea,fonttitle=\bfseries\color{Navy},
+  #1
+}
+
+\newtcolorbox{intuition}[1][]{
+  enhanced,breakable,
+  colback=PaleTeal,colframe=Teal,
+  boxrule=.7pt,arc=2mm,
+  left=3.5mm,right=3.5mm,top=2.5mm,bottom=2.5mm,
+  title=Intuition,fonttitle=\bfseries\color{Navy},
+  #1
+}
+
+\newtcolorbox{warningbox}[1][]{
+  enhanced,breakable,
+  colback=PaleGold,colframe=Gold,
+  boxrule=.7pt,arc=2mm,
+  left=3.5mm,right=3.5mm,top=2.5mm,bottom=2.5mm,
+  title=Important note,fonttitle=\bfseries\color{Navy},
+  #1
+}
+
+\newtcolorbox{worked}[1][]{
+  enhanced,breakable,
+  colback=white,colframe=Muted!65,
+  boxrule=.6pt,arc=2mm,
+  left=3.5mm,right=3.5mm,top=2.5mm,bottom=2.5mm,
+  title=Worked example,fonttitle=\bfseries\color{Navy},
+  #1
+}
+
+% ==================== Code Block Styling ====================
+\lstdefinestyle{pythonstyle}{
+  language=Python,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{Navy}\bfseries,
+  commentstyle=\color{CodeGreen}\itshape,
+  stringstyle=\color{CodePurple},
+  backgroundcolor=\color{CodeBg},
+  frame=single,
+  rulecolor=\color{black!15},
+  breaklines=true,
+  showstringspaces=false,
+  numbers=left,
+  numberstyle=\tiny\color{Muted},
+  xleftmargin=1.5em,
+  framexleftmargin=1.2em
+}
+\lstset{style=pythonstyle}
+
+% ==================== Header & Footer Setup ====================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Machine Learning}
+\fancyhead[R]{\topicname}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+% ==================== Section Headings Styling ====================
+\titleformat{\section}
+  {\Large\bfseries\color{Navy}}{\thesection\quad}{0pt}{}
+\titlespacing*{\section}{0pt}{14pt}{8pt}
+
+\titleformat{\subsection}
+  {\large\bfseries\color{Navy}}{\thesubsection\quad}{0pt}{}
+\titlespacing*{\subsection}{0pt}{10pt}{5pt}
+
+\titleformat{\subsubsection}
+  {\normalsize\bfseries\color{Teal}}{\thesubsubsection\quad}{0pt}{}
+\titlespacing*{\subsubsection}{0pt}{8pt}{4pt}
+
+% ==================== Document Body ====================
 \begin{document}
 
+% ==================== Title Page ====================
 \begin{titlepage}
-    \centering
-    \vspace*{\fill}
-    {\Huge\bfseries Linear Regression\par}
-    \vspace{2.5em}
-    {\large Noted by Md. Inzamamul Lohani\par}
-    \vspace{0.4em}
-    {\large Software Engineering, IIT, DU\par}
-    \vspace{2em}
-    {\large \today\par}
-    \vspace*{\fill}
+  \centering
+  \vspace*{\fill}
+  {\Huge\bfseries \topicname\par}
+  \vspace{2.5em}
+  {\large Noted by Md. Inzamamul Lohani\par}
+  \vspace{0.4em}
+  {\large Software Engineering, IIT, DU\par}
+  \vspace{2em}
+  {\large \today\par}
+  \vspace*{\fill}
 \end{titlepage}
-\setcounter{page}{2}
 
+\setcounter{page}{2}
 \tableofcontents
 \newpage
 

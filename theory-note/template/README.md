@@ -1,6 +1,6 @@
 # Machine Learning Theory Notes — LaTeX Template
 
-This template is crafted for creating high-quality, beautifully typeset theory and revision notes for Machine Learning and Statistics, based on the layout and visual system used across the **Ridge Regression** and **Lasso Regression** notes.
+This template is crafted for creating high-quality, beautifully typeset theory and revision notes for Machine Learning and Statistics, based on the layout and visual system used in `linear_regression_from_scratch.tex`.
 
 ---
 
@@ -33,15 +33,38 @@ latexmk -pdf template.tex
 
 ---
 
-## 🎨 Visual System & Color Palette
+## 🏷️ Setting the Topic Name
 
-The template uses a carefully curated academic color palette:
+Define your topic name once at the top of `template.tex`. It automatically updates the document title, headers, and PDF metadata:
+
+```latex
+\newcommand{\topicname}{Linear Regression} % Replace with your topic (e.g., Logistic Regression)
+```
+
+The header and footer bars will automatically render on every content page:
+- **Upper Line Bar (Header)**: `Machine Learning` on the left, `\topicname` on the right, with a horizontal rule below.
+- **Lower Line Bar (Footer)**: Horizontal rule with the centered page number below.
+
+---
+
+## 📐 Document Hierarchy (Article-based)
+
+This template uses `\documentclass[11pt,a4paper]{article}` with section and subsection hierarchy (no `\chapter`):
+
+- **Section (`\section`)**: Top-level topic divider (e.g., `1  The Big Picture & Motivation`)
+- **Subsection (`\subsection`)**: Sub-topic modules (e.g., `1.1  Introduction and Problem Formulation`)
+- **Subsubsection (`\subsubsection`)**: Fine-grained subheadings (e.g., `1.1.1  Comparison Table`)
+- **Equations**: Automatically numbered per section `(1.1)`, `(1.2)`, `(2.1)` via `\numberwithin{equation}{section}`.
+
+---
+
+## 🎨 Visual System & Color Palette
 
 | Color Name | Hex Code | Purpose / Usage |
 | :--- | :--- | :--- |
-| **Navy** | `#17324D` | Chapter titles, section headings, primary emphasis |
-| **Blue** | `#2878B5` | Subsection headings, `keyidea` callout frames |
-| **Teal** | `#168477` | Subsubsection headings, `intuition` callout frames |
+| **Navy** | `#17324D` | Section titles, subsection titles, primary emphasis |
+| **Blue** | `#2878B5` | `keyidea` callout frames |
+| **Teal** | `#168477` | Subsubsections, `intuition` callout frames |
 | **Gold** | `#D18B26` | `warningbox` callout frames, critical alerts |
 | **PaleBlue** | `#EDF5FB` | Background for `keyidea` boxes |
 | **PaleTeal** | `#EAF6F3` | Background for `intuition` boxes |
@@ -100,16 +123,3 @@ def soft_threshold(z, threshold):
     return np.sign(z) * max(abs(z) - threshold, 0.0)
 \end{lstlisting}
 ```
-
----
-
-## 📐 Document Architecture
-
-1. **Title Page**: Minimalist, elegant book-style title with author and institution.
-2. **Front Matter**: Automatic Roman numbering for Table of Contents.
-3. **Main Matter**: Arabic numbering starting on Chapter 1:
-   - **Chapter 1: The Big Picture & Motivation** (Intuition, high-level overview, comparison table).
-   - **Chapter 2: Mathematical Foundations & Derivations** (Loss formulation, step-by-step proofs).
-   - **Chapter 3: Algorithm & Implementation** (Numerical optimization, Python code).
-   - **Chapter 4: Practical Considerations & Tuning** (Standardization, cross-validation).
-   - **Chapter 5: Revision Sheet & Self-Test** (Essential formula reference sheet, conceptual checklist, self-test questions, and short answer key).

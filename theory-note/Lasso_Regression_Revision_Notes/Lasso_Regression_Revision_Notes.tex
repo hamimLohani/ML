@@ -1,6 +1,6 @@
 % Lasso Regression: A Beginner-Friendly Revision Guide
 % Compile with pdfLaTeX. Keep the figures/ directory beside this file.
-\documentclass[11pt,a4paper,oneside]{book}
+\documentclass[11pt,a4paper]{article}
 
 % ---------- Page, fonts, mathematics ----------
 \usepackage[T1]{fontenc}
@@ -20,6 +20,10 @@
 \usepackage{hyperref}
 \usepackage[nameinlink,noabbrev]{cleveref}
 \usepackage{caption}
+\numberwithin{equation}{section}
+
+% ==================== Topic & Metadata Definition ====================
+\newcommand{\topicname}{Lasso Regression}
 
 % ---------- Color palette ----------
 \definecolor{Navy}{HTML}{17324D}
@@ -33,8 +37,8 @@
 \definecolor{Muted}{HTML}{61717D}
 
 \hypersetup{colorlinks=true,linkcolor=Navy,urlcolor=Blue,citecolor=Teal,
-  pdftitle={Lasso Regression: A Beginner-Friendly Revision Guide},
-  pdfauthor={Learning Notes}}
+  pdftitle={\topicname\ Notes},
+  pdfauthor={Md. Inzamamul Lohani}}
 \graphicspath{{figures/}}
 \setlength{\parskip}{5pt}
 \setlength{\parindent}{0pt}
@@ -59,15 +63,23 @@
 % ---------- Header/footer and headings ----------
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small\color{Muted}LASSO REGRESSION}
-\fancyhead[R]{\small\color{Muted}Beginner revision notes}
-\fancyfoot[C]{\small\color{Muted}\thepage}
-\renewcommand{\headrulewidth}{.4pt}
-\titleformat{\chapter}[display]{\bfseries\color{Navy}}{\Large\chaptername\ \thechapter}{4pt}{\Huge}
-\titleformat{\section}{\Large\bfseries\color{Navy}}{\thesection}{.7em}{}
-\titleformat{\subsection}{\large\bfseries\color{Blue}}{\thesubsection}{.7em}{}
-\titleformat{\subsubsection}{\normalsize\bfseries\color{Teal}}{\thesubsubsection}{.7em}{}
+\fancyhead[L]{Machine Learning}
+\fancyhead[R]{\topicname}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
 
+\titleformat{\section}
+  {\Large\bfseries\color{Navy}}{\thesection\quad}{0pt}{}
+\titlespacing*{\section}{0pt}{14pt}{8pt}
+
+\titleformat{\subsection}
+  {\large\bfseries\color{Navy}}{\thesubsection\quad}{0pt}{}
+\titlespacing*{\subsection}{0pt}{10pt}{5pt}
+
+\titleformat{\subsubsection}
+  {\normalsize\bfseries\color{Teal}}{\thesubsubsection\quad}{0pt}{}
+\titlespacing*{\subsubsection}{0pt}{8pt}{4pt}
 % ---------- Helpful notation ----------
 \newcommand{\RR}{\mathbb{R}}
 \newcommand{\norm}[1]{\left\lVert #1\right\rVert}
@@ -77,23 +89,28 @@
 \newcommand{\sign}{\operatorname{sign}}
 \newcommand{\RSS}{\operatorname{RSS}}
 
-\title{\Huge\bfseries Lasso Regression\\[0.2em]}
-\author{Noted by Md. Inzamamul Lohani\\
-Software Engineering, IIT, DU}
-\date{\today}
-
 \begin{document}
-\hypersetup{pageanchor=false}
-\maketitle
-\hypersetup{pageanchor=true}
-\frontmatter
 
+% ==================== Title Page ====================
+\begin{titlepage}
+  \centering
+  \vspace*{\fill}
+  {\Huge\bfseries \topicname\par}
+  \vspace{2.5em}
+  {\large Noted by Md. Inzamamul Lohani\par}
+  \vspace{0.4em}
+  {\large Software Engineering, IIT, DU\par}
+  \vspace{2em}
+  {\large \today\par}
+  \vspace*{\fill}
+\end{titlepage}
+
+\setcounter{page}{2}
 \tableofcontents
-\mainmatter
+\newpage
 
-% ==================== 1 INTRO ====================
-\chapter{The Big Picture}
-\section{What is Lasso Regression?}
+\section{The Big Picture}
+\subsection{What is Lasso Regression?}
 Lasso stands for \textbf{Least Absolute Shrinkage and Selection Operator}. It is a regularized linear regression method. Like ordinary least squares (OLS), it tries to predict a response variable from explanatory variables. Unlike OLS, it adds a penalty that discourages large coefficients and can make some coefficients exactly zero.
 
 For $n$ observations and $p$ predictors, write the linear model as
@@ -102,14 +119,14 @@ For $n$ observations and $p$ predictors, write the linear model as
 \end{equation}
 where $y\in\RR^{n\times1}$ is the response vector, $X\in\RR^{n\times p}$ is the design matrix, $\beta\in\RR^{p\times1}$ is the coefficient vector, and $\varepsilon$ is the error vector. An intercept can be included separately.
 
-\section{Why do we need regularization?}
+\subsection{Why do we need regularization?}
 OLS minimizes the residual sum of squares:
 \begin{equation}
   \hat\beta_{\mathrm{OLS}}=\argmin_\beta \norm{y-X\beta}_2^2.
 \end{equation}
 When predictors are numerous, noisy, or strongly related to one another, an OLS model may have unstable coefficients or overfit the training data. Regularization adds a penalty to the fitting objective to control coefficient size.
 
-\subsection{Ridge versus Lasso}
+\subsubsection{Ridge versus Lasso}
 Ridge uses the squared $L_2$ penalty:
 \begin{equation}
   J_{\mathrm{Ridge}}(\beta)=\norm{y-X\beta}_2^2+\lambda\sum_{j=1}^p\beta_j^2.
@@ -138,7 +155,7 @@ Feature selection & Not directly & Built in through sparsity\\
 Ridge mainly shrinks coefficients toward zero. Lasso shrinks coefficients and can set some of them exactly to zero, producing a sparse model.
 \end{keyidea}
 
-\section{What does the tuning parameter $\lambda$ do?}
+\subsection{What does the tuning parameter $\lambda$ do?}
 \begin{itemize}
   \item $\lambda=0$: the penalty disappears and the objective becomes OLS.
   \item A larger $\lambda$: stronger pressure toward smaller coefficients and often more zeros.
@@ -147,8 +164,8 @@ Ridge mainly shrinks coefficients toward zero. Lasso shrinks coefficients and ca
 The best value is usually selected using validation data or cross-validation, not by looking only at training error.
 
 % ==================== 2 L1 AND GEOMETRY ====================
-\chapter{The $L_1$ Penalty and Geometric Intuition}
-\section{The $L_1$ norm}
+\section{The $L_1$ Penalty and Geometric Intuition}
+\subsection{The $L_1$ norm}
 For a coefficient vector $\beta=(\beta_1,\ldots,\beta_p)^T$, its $L_1$ norm is
 \begin{equation}
   \norm{\beta}_1=\sum_{j=1}^p\abs{\beta_j}.
@@ -159,7 +176,7 @@ For example, if $\beta=(2,-3,4)^T$, then
 \end{equation}
 Absolute values ensure that positive and negative coefficients do not cancel each other.
 
-\section{Constraint form and geometry}
+\subsection{Constraint form and geometry}
 The penalized problem can be understood through a constrained form:
 \begin{equation}
   \min_\beta \norm{y-X\beta}_2^2
@@ -178,7 +195,7 @@ The contours of the residual sum of squares are ellipses (under a full-rank desi
 The geometry gives a visual explanation for sparsity: the sharp corners of the $L_1$ region make a solution with one or more zero coefficients more likely. The smooth $L_2$ boundary does not encourage axis-aligned solutions in the same way.
 \end{intuition}
 
-\section{Sparsity}
+\subsection{Sparsity}
 A vector is sparse when many of its entries are zero. For example,
 \begin{equation}
   \hat\beta=(2.1,0,0,2.8,0,-1.1,0,0)^T
@@ -190,8 +207,8 @@ has three nonzero coefficients out of eight. The number of nonzero entries is so
 The $L_0$ count is not a true norm in the strict mathematical sense; it counts nonzero entries. Lasso uses the convex $L_1$ penalty as a computationally convenient way to encourage sparsity.
 
 % ==================== 3 OPTIMIZATION ====================
-\chapter{Optimization: From OLS to Lasso}
-\section{Why OLS has a closed-form solution}
+\section{Optimization: From OLS to Lasso}
+\subsection{Why OLS has a closed-form solution}
 The OLS objective is
 \begin{align}
   J(\beta)&=(y-X\beta)^T(y-X\beta)\\
@@ -210,7 +227,7 @@ If $X^TX$ is invertible,
   \boxed{\hat\beta_{\mathrm{OLS}}=(X^TX)^{-1}X^Ty.}
 \end{equation}
 
-\section{Why Ridge also has a closed form}
+\subsection{Why Ridge also has a closed form}
 Ridge adds $\lambda\beta^T\beta$:
 \begin{equation}
   J_R(\beta)=(y-X\beta)^T(y-X\beta)+\lambda\beta^T\beta.
@@ -224,7 +241,7 @@ Setting it to zero gives
   \boxed{\hat\beta_R=(X^TX+\lambda I)^{-1}X^Ty.}
 \end{equation}
 
-\section{Why Lasso needs a different optimization method}
+\subsection{Why Lasso needs a different optimization method}
 Lasso adds $\lambda\sum_j\abs{\beta_j}$. The absolute-value function is not differentiable at zero:
 \begin{equation}
   \frac{d}{dx}\abs{x}=\begin{cases}
@@ -233,7 +250,7 @@ Lasso adds $\lambda\sum_j\abs{\beta_j}$. The absolute-value function is not diff
 \end{equation}
 Therefore, we cannot simply differentiate the objective in the ordinary way at every point and solve one linear system. Lasso is still a convex optimization problem and can be solved using subgradients, coordinate descent, proximal-gradient methods, and other algorithms.
 
-\section{Subgradients}
+\subsection{Subgradients}
 A number $g$ is a subgradient of a convex function $f$ at $x$ if
 \begin{equation}
   f(z)\geq f(x)+g(z-x)\qquad\text{for every }z.
@@ -257,8 +274,8 @@ For the Lasso objective in \cref{eq:lasso-objective}, the subgradient optimality
 Because the objective is convex, this condition is necessary and sufficient for a global minimum.
 
 % ==================== 4 KKT ====================
-\chapter{KKT Optimality Conditions}
-\section{Coefficient-wise KKT conditions}
+\section{KKT Optimality Conditions}
+\subsection{Coefficient-wise KKT conditions}
 Let $x_j$ denote column $j$ of $X$, and let $r=y-X\hat\beta$ be the residual at the estimated coefficients. The $j$th coordinate of \cref{eq:lasso-subgrad-condition} is
 \begin{equation}
   0\in -2x_j^Tr+\lambda\partial\abs{\hat\beta_j}.
@@ -278,7 +295,7 @@ These are the coordinate-wise KKT conditions for the unnormalized RSS convention
 For a nonzero coefficient, the residual-feature correlation reaches the positive or negative threshold. For a zero coefficient, its absolute value must be no larger than the threshold. This is the KKT explanation for Lasso's exact zeros.
 \end{keyidea}
 
-\section{A small interpretation}
+\subsection{A small interpretation}
 Suppose $\lambda=4$. For a coefficient estimated as zero, the condition is
 \begin{equation}
   \abs{2x_j^Tr}\leq4\quad\Longleftrightarrow\quad\abs{x_j^Tr}\leq2.
@@ -290,8 +307,8 @@ Some books and software use $\frac{1}{2}\RSS+\lambda\norm{\beta}_1$ or $\frac{1}
 \end{warningbox}
 
 % ==================== 5 SOFT THRESHOLD ====================
-\chapter{Soft Thresholding}
-\section{The idea}
+\section{Soft Thresholding}
+\subsection{The idea}
 Soft thresholding moves values toward zero. Values whose absolute magnitude is no greater than the threshold become exactly zero. Larger values are reduced in magnitude by the threshold.
 \begin{equation}
   \boxed{\soft(z,t)=\sign(z)\max(\abs{z}-t,0).}
@@ -312,7 +329,7 @@ Equivalently,
   \label{fig:soft}
 \end{figure}
 
-\section{Deriving the threshold in an orthonormal case}
+\subsection{Deriving the threshold in an orthonormal case}
 Suppose the columns of $X$ are orthonormal, so $X^TX=I$, and define $z=X^Ty$. Ignoring terms independent of $\beta$, the objective separates into
 \begin{equation}
   \sum_{j=1}^p\left[(\beta_j-z_j)^2+\lambda\abs{\beta_j}\right].
@@ -335,8 +352,8 @@ The threshold is $\lambda/2$ here because the objective uses unnormalized RSS, $
 \end{warningbox}
 
 % ==================== 6 COORDINATE DESCENT ====================
-\chapter{Coordinate Descent}
-\section{What is coordinate descent?}
+\section{Coordinate Descent}
+\subsection{What is coordinate descent?}
 Coordinate descent is an iterative optimization algorithm. Instead of updating all coefficients simultaneously, it updates one coefficient at a time while holding the other coefficients fixed. It cycles through the features until the solution changes very little.
 
 \begin{figure}[htbp]
@@ -346,7 +363,7 @@ Coordinate descent is an iterative optimization algorithm. Instead of updating a
   \label{fig:cd-flow}
 \end{figure}
 
-\section{Deriving the coordinate update}
+\subsection{Deriving the coordinate update}
 Start with
 \begin{equation}
   J(\beta)=\norm{y-X\beta}_2^2+\lambda\sum_{k=1}^p\abs{\beta_k}.
@@ -375,7 +392,7 @@ Completing the square and applying soft thresholding gives
   \label{eq:coordinate-update}
 \end{equation}
 
-\section{Numerical coordinate update}
+\subsection{Numerical coordinate update}
 Suppose $x_j^Tr_j=7$, $x_j^Tx_j=4$, and $\lambda=2$. Then the threshold is $\lambda/2=1$:
 \begin{align}
   \soft(7,1)&=6,\\
@@ -383,7 +400,7 @@ Suppose $x_j^Tr_j=7$, $x_j^Tx_j=4$, and $\lambda=2$. Then the threshold is $\lam
 \end{align}
 If instead $x_j^Tr_j=0.5$, then $\soft(0.5,1)=0$, so the updated coefficient is exactly zero.
 
-\section{Algorithm in pseudocode}
+\subsection{Algorithm in pseudocode}
 \begin{tcolorbox}[colback=black!3,colframe=Muted!70,arc=2mm,boxrule=.5pt]
 \ttfamily\small
 Initialize beta = (0, ..., 0)\par
@@ -396,19 +413,19 @@ Repeat until convergence:\par
 \end{tcolorbox}
 The residual expression $r=y-X\beta+x_j\beta_j$ removes the current contribution of feature $j$ from the fitted values, leaving the partial residual for that coordinate. The algorithm then updates $\beta_j$ and moves to the next feature.
 
-\section{When does the algorithm stop?}
+\subsection{When does the algorithm stop?}
 A practical stopping rule is
 \begin{equation}
   \max_j\abs{\beta_j^{(t+1)}-\beta_j^{(t)}}<\epsilon,
 \end{equation}
 where $\epsilon$ is a small tolerance. Implementations may also monitor objective changes or KKT violations. Since the Lasso objective is convex, coordinate descent converges to a global minimizer under standard conditions; if the minimizer is not unique, different coefficient vectors can attain the same minimum.
 
-\section{How coordinate descent and KKT connect}
+\subsection{How coordinate descent and KKT connect}
 Coordinate descent is a method for finding coefficients. KKT conditions characterize whether the coefficients are optimal. At convergence, each coordinate should satisfy the corresponding condition in \cref{eq:kkt-piecewise}. Practical solvers check these conditions numerically to assess convergence.
 
 % ==================== 7 PRACTICAL MODELING ====================
-\chapter{Practical Modeling: Scaling and Choosing $\lambda$}
-\section{Why standardize predictors?}
+\section{Practical Modeling: Scaling and Choosing $\lambda$}
+\subsection{Why standardize predictors?}
 Lasso penalizes coefficient magnitudes. Coefficient magnitudes depend on the units in which predictors are measured. For example, income measured in dollars has a different numerical scale from age measured in years. Without scaling, the penalty can affect features unevenly simply because of their units.
 
 A common standardization is
@@ -423,7 +440,7 @@ Fit the scaler on the training data only. Apply the same training means and stan
 
 The intercept is usually not penalized. A common approach is to center the predictors and response, fit the penalized slopes, and estimate the intercept separately.
 
-\section{Choosing lambda with cross-validation}
+\subsection{Choosing lambda with cross-validation}
 A larger $\lambda$ often produces a simpler model, but too much regularization can underfit. A common approach is $K$-fold cross-validation. Split the training data into $K$ folds; train on $K-1$ folds and validate on the remaining fold; repeat so each fold is used for validation; average the validation errors for each candidate $\lambda$.
 \begin{figure}[htbp]
   \centering
@@ -433,7 +450,7 @@ A larger $\lambda$ often produces a simpler model, but too much regularization c
 \end{figure}
 Choose the $\lambda$ with the best average validation performance, or use a simplicity-oriented rule such as the one-standard-error rule. The final test set should be reserved for a final evaluation after model selection.
 
-\section{Regularization paths}
+\subsection{Regularization paths}
 A regularization path shows how each estimated coefficient changes as $\lambda$ changes. The horizontal axis is often $\lambda$ on a logarithmic scale, and each curve represents one coefficient.
 \begin{figure}[htbp]
   \centering
@@ -443,7 +460,7 @@ A regularization path shows how each estimated coefficient changes as $\lambda$ 
 \end{figure}
 As regularization becomes stronger, coefficients generally move toward zero. A path can reveal which variables remain active over a range of penalty strengths.
 
-\section{The all-zero threshold}
+\subsection{The all-zero threshold}
 Assume predictors and response are centered and use the unnormalized objective in \cref{eq:lasso-objective}. At $\beta=0$, the KKT condition for every coefficient is
 \begin{equation}
   \abs{2x_j^Ty}\leq\lambda.
@@ -455,11 +472,11 @@ Thus a threshold at which the all-zero coefficient vector is optimal is
 This formula changes if the loss is scaled differently. If an intercept is present, centering is one way to handle it separately.
 
 % ==================== 8 ADVANCED ====================
-\chapter{Advanced Concepts: Strengths and Limitations}
-\section{Sparsity and feature selection}
+\section{Advanced Concepts: Strengths and Limitations}
+\subsection{Sparsity and feature selection}
 Lasso can set some estimated coefficients exactly to zero. This provides a form of feature selection and can make a model easier to interpret. However, a zero coefficient means that the fitted model did not retain that feature under the chosen data, penalty, and other predictors. It does not prove that the feature is scientifically irrelevant or has no causal effect.
 
-\section{Correlated predictors}
+\subsection{Correlated predictors}
 Suppose two predictors contain almost the same information. Lasso may retain one and set the other to zero. With perfectly identical columns, multiple coefficient allocations can produce the same predictions and the same $L_1$ penalty. With highly correlated but not identical columns, the selected feature can be sensitive to small changes in the data.
 
 Ridge often distributes coefficient weight across correlated predictors because the squared $L_2$ penalty can be smaller when weight is spread across them. Elastic Net combines both penalties:
@@ -468,7 +485,7 @@ Ridge often distributes coefficient weight across correlated predictors because 
 \end{equation}
 The $L_1$ term encourages sparsity; the $L_2$ term encourages more stable, shared shrinkage among correlated predictors.
 
-\section{Limitations of Lasso}
+\subsection{Limitations of Lasso}
 \begin{enumerate}
   \item \textbf{Unstable selection among correlated predictors.} Small changes in the sample can change which member of a correlated group is selected.
   \item \textbf{Regularization bias.} Shrinking coefficients toward zero introduces bias, even for predictors that truly matter.
@@ -480,8 +497,8 @@ The $L_1$ term encourages sparsity; the $L_2$ term encourages more stable, share
 \end{enumerate}
 
 % ==================== 9 SUMMARY ====================
-\chapter{Revision Sheet and Self-Test}
-\section{The essential formulas}
+\section{Revision Sheet and Self-Test}
+\subsection{The essential formulas}
 \begin{align*}
   \text{Lasso objective:}\quad&\RSS+\lambda\norm{\beta}_1\\
   \text{$L_1$ norm:}\quad&\norm{\beta}_1=\sum_j\abs{\beta_j}\\
@@ -491,7 +508,7 @@ The $L_1$ term encourages sparsity; the $L_2$ term encourages more stable, share
   \text{Coordinate update:}\quad&\beta_j^{\mathrm{new}}=\frac{\soft(x_j^Tr_j,\lambda/2)}{x_j^Tx_j}.
 \end{align*}
 
-\section{Conceptual summary}
+\subsection{Conceptual summary}
 \begin{itemize}
   \item Lasso is linear regression with an $L_1$ penalty.
   \item The $L_1$ penalty encourages sparse coefficient vectors.
@@ -503,7 +520,7 @@ The $L_1$ term encourages sparsity; the $L_2$ term encourages more stable, share
   \item Correlated predictors and regularization bias are important limitations.
 \end{itemize}
 
-\section{Self-test questions}
+\subsection{Self-test questions}
 \begin{enumerate}
   \item What is the difference between Ridge and Lasso penalties?
   \item Why can Lasso produce exact zeros?
@@ -517,7 +534,7 @@ The $L_1$ term encourages sparsity; the $L_2$ term encourages more stable, share
   \item Why can highly correlated predictors make Lasso feature selection unstable?
 \end{enumerate}
 
-\section{Short answers}
+\subsection{Short answers}
 \begin{enumerate}
   \item Ridge uses an $L_2$ squared penalty; Lasso uses an $L_1$ absolute-value penalty.
   \item The $L_1$ penalty has a subgradient interval at zero, and its geometry has corners on the coordinate axes.

@@ -1,0 +1,41 @@
+\contentsline {section}{\numberline {1}The Big Picture}{3}{section.1}%
+\contentsline {subsection}{\numberline {1.1}What is Lasso Regression?}{3}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}Why do we need regularization?}{3}{subsection.1.2}%
+\contentsline {subsubsection}{\numberline {1.2.1}Ridge versus Lasso}{3}{subsubsection.1.2.1}%
+\contentsline {subsection}{\numberline {1.3}What does the tuning parameter $\lambda $ do?}{4}{subsection.1.3}%
+\contentsline {section}{\numberline {2}The $L_1$ Penalty and Geometric Intuition}{4}{section.2}%
+\contentsline {subsection}{\numberline {2.1}The $L_1$ norm}{4}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Constraint form and geometry}{4}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}Sparsity}{5}{subsection.2.3}%
+\contentsline {section}{\numberline {3}Optimization: From OLS to Lasso}{5}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Why OLS has a closed-form solution}{5}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Why Ridge also has a closed form}{5}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}Why Lasso needs a different optimization method}{6}{subsection.3.3}%
+\contentsline {subsection}{\numberline {3.4}Subgradients}{6}{subsection.3.4}%
+\contentsline {section}{\numberline {4}KKT Optimality Conditions}{6}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Coefficient-wise KKT conditions}{6}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}A small interpretation}{7}{subsection.4.2}%
+\contentsline {section}{\numberline {5}Soft Thresholding}{7}{section.5}%
+\contentsline {subsection}{\numberline {5.1}The idea}{7}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}Deriving the threshold in an orthonormal case}{7}{subsection.5.2}%
+\contentsline {section}{\numberline {6}Coordinate Descent}{8}{section.6}%
+\contentsline {subsection}{\numberline {6.1}What is coordinate descent?}{8}{subsection.6.1}%
+\contentsline {subsection}{\numberline {6.2}Deriving the coordinate update}{8}{subsection.6.2}%
+\contentsline {subsection}{\numberline {6.3}Numerical coordinate update}{9}{subsection.6.3}%
+\contentsline {subsection}{\numberline {6.4}Algorithm in pseudocode}{9}{subsection.6.4}%
+\contentsline {subsection}{\numberline {6.5}When does the algorithm stop?}{10}{subsection.6.5}%
+\contentsline {subsection}{\numberline {6.6}How coordinate descent and KKT connect}{10}{subsection.6.6}%
+\contentsline {section}{\numberline {7}Practical Modeling: Scaling and Choosing $\lambda $}{10}{section.7}%
+\contentsline {subsection}{\numberline {7.1}Why standardize predictors?}{10}{subsection.7.1}%
+\contentsline {subsection}{\numberline {7.2}Choosing lambda with cross-validation}{10}{subsection.7.2}%
+\contentsline {subsection}{\numberline {7.3}Regularization paths}{10}{subsection.7.3}%
+\contentsline {subsection}{\numberline {7.4}The all-zero threshold}{12}{subsection.7.4}%
+\contentsline {section}{\numberline {8}Advanced Concepts: Strengths and Limitations}{12}{section.8}%
+\contentsline {subsection}{\numberline {8.1}Sparsity and feature selection}{12}{subsection.8.1}%
+\contentsline {subsection}{\numberline {8.2}Correlated predictors}{12}{subsection.8.2}%
+\contentsline {subsection}{\numberline {8.3}Limitations of Lasso}{12}{subsection.8.3}%
+\contentsline {section}{\numberline {9}Revision Sheet and Self-Test}{13}{section.9}%
+\contentsline {subsection}{\numberline {9.1}The essential formulas}{13}{subsection.9.1}%
+\contentsline {subsection}{\numberline {9.2}Conceptual summary}{13}{subsection.9.2}%
+\contentsline {subsection}{\numberline {9.3}Self-test questions}{13}{subsection.9.3}%
+\contentsline {subsection}{\numberline {9.4}Short answers}{14}{subsection.9.4}%

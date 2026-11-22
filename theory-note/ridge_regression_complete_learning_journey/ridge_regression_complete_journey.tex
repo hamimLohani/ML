@@ -1,23 +1,151 @@
-\documentclass[11pt,a4paper,oneside]{book}
+% ==============================================================================
+% Machine Learning & Statistical Theory Notes
+% Ridge Regression: Complete Learning Journey
+% Author: Noted by Md. Inzamamul Lohani (Software Engineering, IIT, DU)
+% Architecture: Article-based Notes with Section / Subsection Hierarchy
+% Compile: pdflatex ridge_regression_complete_journey.tex && pdflatex ridge_regression_complete_journey.tex
+% ==============================================================================
 
-% ==================== Packages ====================
+\documentclass[11pt,a4paper]{article}
+
+% ==================== Core Packages ====================
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
-\usepackage[a4paper,margin=1in,headheight=15pt]{geometry}
+\usepackage[a4paper,margin=25mm,headheight=15pt]{geometry}
+\usepackage{microtype}
 \usepackage{amsmath,amssymb,amsthm,mathtools,bm}
 \usepackage{graphicx}
-\usepackage{float}
-\usepackage{booktabs,array}
+\usepackage{booktabs,tabularx,array}
 \usepackage{enumitem}
+\usepackage{float}
+\usepackage[section]{placeins}
 \usepackage{xcolor}
+\usepackage[most]{tcolorbox}
 \usepackage{listings}
 \usepackage{fancyhdr}
-\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+\usepackage{hyperref}
 \usepackage[nameinlink,noabbrev]{cleveref}
+\usepackage{caption}
+
+% Number equations per section (e.g., (1.1), (1.2))
+\numberwithin{equation}{section}
 
 % ==================== Environments ====================
 \theoremstyle{remark}
-\newtheorem{remark}{Remark}[chapter]
+\newtheorem{remark}{Remark}[section]
+
+% ==================== Color Palette ====================
+\definecolor{Navy}{HTML}{17324D}        % Primary headings, main emphasis
+\definecolor{Blue}{HTML}{2878B5}        % Secondary headings, key idea frame
+\definecolor{Teal}{HTML}{168477}        % Sub-headings, intuition frame
+\definecolor{Gold}{HTML}{D18B26}        % Warnings, alerts frame
+\definecolor{PaleBlue}{HTML}{EDF5FB}    % Key idea background
+\definecolor{PaleTeal}{HTML}{EAF6F3}    % Intuition background
+\definecolor{PaleGold}{HTML}{FFF6E6}    % Warning background
+\definecolor{Ink}{HTML}{263238}         % Body text
+\definecolor{Muted}{HTML}{61717D}       % Headers, footers, meta text
+\definecolor{CodeBg}{HTML}{F7F8FA}      % Code block background
+\definecolor{CodeGreen}{HTML}{236E41}   % Code comments
+\definecolor{CodePurple}{HTML}{73378C}  % Code strings
+
+% ==================== Topic & Metadata Definition ====================
+\newcommand{\topicname}{Ridge Regression}
+
+% ==================== Hyperlink Setup ====================
+\hypersetup{
+  colorlinks=true,
+  linkcolor=Navy,
+  urlcolor=Blue,
+  citecolor=Teal,
+  pdftitle={\topicname: Complete Learning Journey},
+  pdfauthor={Md. Inzamamul Lohani}
+}
+
+% Paragraph & list spacing
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\setlist[itemize]{leftmargin=1.5em,itemsep=2pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=1.7em,itemsep=3pt,topsep=3pt}
+\captionsetup{font=small,labelfont=bf}
+
+% ==================== Styled Callout Boxes ====================
+\newtcolorbox{keyidea}[1][]{
+  enhanced,breakable,
+  colback=PaleBlue,colframe=Blue,
+  boxrule=.7pt,arc=2mm,
+  left=3.5mm,right=3.5mm,top=2.5mm,bottom=2.5mm,
+  title=Key idea,fonttitle=\bfseries\color{Navy},
+  #1
+}
+
+\newtcolorbox{intuition}[1][]{
+  enhanced,breakable,
+  colback=PaleTeal,colframe=Teal,
+  boxrule=.7pt,arc=2mm,
+  left=3.5mm,right=3.5mm,top=2.5mm,bottom=2.5mm,
+  title=Intuition,fonttitle=\bfseries\color{Navy},
+  #1
+}
+
+\newtcolorbox{warningbox}[1][]{
+  enhanced,breakable,
+  colback=PaleGold,colframe=Gold,
+  boxrule=.7pt,arc=2mm,
+  left=3.5mm,right=3.5mm,top=2.5mm,bottom=2.5mm,
+  title=Important note,fonttitle=\bfseries\color{Navy},
+  #1
+}
+
+\newtcolorbox{worked}[1][]{
+  enhanced,breakable,
+  colback=white,colframe=Muted!65,
+  boxrule=.6pt,arc=2mm,
+  left=3.5mm,right=3.5mm,top=2.5mm,bottom=2.5mm,
+  title=Worked example,fonttitle=\bfseries\color{Navy},
+  #1
+}
+
+% ==================== Code Block Styling ====================
+\lstdefinestyle{pythonstyle}{
+  language=Python,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{Navy}\bfseries,
+  commentstyle=\color{CodeGreen}\itshape,
+  stringstyle=\color{CodePurple},
+  backgroundcolor=\color{CodeBg},
+  frame=single,
+  rulecolor=\color{black!15},
+  breaklines=true,
+  showstringspaces=false,
+  numbers=left,
+  numberstyle=\tiny\color{Muted},
+  xleftmargin=1.5em,
+  framexleftmargin=1.2em
+}
+\lstset{style=pythonstyle}
+
+% ==================== Header & Footer Setup ====================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Machine Learning}
+\fancyhead[R]{\topicname}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+% ==================== Section Headings Styling ====================
+\titleformat{\section}
+  {\Large\bfseries\color{Navy}}{\thesection\quad}{0pt}{}
+\titlespacing*{\section}{0pt}{14pt}{8pt}
+
+\titleformat{\subsection}
+  {\large\bfseries\color{Navy}}{\thesubsection\quad}{0pt}{}
+\titlespacing*{\subsection}{0pt}{10pt}{5pt}
+
+\titleformat{\subsubsection}
+  {\normalsize\bfseries\color{Teal}}{\thesubsubsection\quad}{0pt}{}
+\titlespacing*{\subsubsection}{0pt}{8pt}{4pt}
 
 % ==================== Notation ====================
 \newcommand{\R}{\mathbb{R}}
@@ -31,58 +159,29 @@
 \newcommand{\E}{\operatorname{E}}
 \newcommand{\norm}[1]{\left\lVert #1\right\rVert_2}
 
-\definecolor{navy}{RGB}{28,57,88}
-\definecolor{lightblue}{RGB}{235,243,250}
-\definecolor{codebg}{RGB}{247,248,250}
-\definecolor{codegreen}{RGB}{35,110,65}
-\definecolor{codepurple}{RGB}{115,55,140}
-
-\lstdefinestyle{pythonstyle}{
-  language=Python,
-  basicstyle=\ttfamily\small,
-  keywordstyle=\color{navy}\bfseries,
-  commentstyle=\color{codegreen},
-  stringstyle=\color{codepurple},
-  backgroundcolor=\color{codebg},
-  frame=single,
-  rulecolor=\color{black!15},
-  breaklines=true,
-  showstringspaces=false,
-  numbers=left,
-  numberstyle=\tiny\color{black!50},
-  xleftmargin=2em,
-  framexleftmargin=1.5em
-}
-\lstset{style=pythonstyle}
-
-\pagestyle{fancy}
-\fancyhf{}
-\fancyhead[L]{Ridge Regression}
-\fancyhead[R]{Complete Learning Journey}
-\fancyfoot[C]{\thepage}
-\setlength{\parskip}{5pt}
-\setlength{\parindent}{0pt}
-\setlist[itemize]{leftmargin=1.5em}
-\setlist[enumerate]{leftmargin=1.7em}
-
-\title{\Huge\bfseries Ridge Regression\\[0.2em]}
-\author{Noted by Md. Inzamamul Lohani\\
-Software Engineering, IIT, DU}
-\date{\today}
-
 \begin{document}
-\hypersetup{pageanchor=false}
-\maketitle
-\hypersetup{pageanchor=true}
-\frontmatter
 
+% ==================== Title Page ====================
+\begin{titlepage}
+  \centering
+  \vspace*{\fill}
+  {\Huge\bfseries \topicname\par}
+  \vspace{2.5em}
+  {\large Noted by Md. Inzamamul Lohani\par}
+  \vspace{0.4em}
+  {\large Software Engineering, IIT, DU\par}
+  \vspace{2em}
+  {\large \today\par}
+  \vspace*{\fill}
+\end{titlepage}
+
+\setcounter{page}{2}
 \tableofcontents
-\mainmatter
+\newpage
 
-% ==================================================
-\chapter{The problem: why do we need Ridge Regression?}
+\section{The problem: why do we need Ridge Regression?}
 
-\section{Start from what you already know}
+\subsection{Start from what you already know}
 In multiple linear regression, we describe the response using $p$ predictors:
 \[
 y_i=\beta_0+\beta_1x_{i1}+\beta_2x_{i2}+\cdots+\beta_px_{ip}
@@ -108,7 +207,7 @@ The familiar OLS estimator, when $\X'\X$ is invertible, is
 \boxed{\bhat_{\mathrm{OLS}}=(\X'\X)^{-1}\X'\y.}
 \]
 
-\section{The hidden issue: fitting the observed data is not the whole goal}
+\subsection{The hidden issue: fitting the observed data is not the whole goal}
 Imagine two models. Model A fits the training observations extremely closely,
 but its coefficients change dramatically when a few observations change.
 Model B has slightly more training error, but its coefficients and predictions
@@ -120,7 +219,7 @@ OLS focuses on minimizing training RSS. It does not explicitly discourage
 large or unstable coefficient estimates. When predictors contain overlapping
 information, this can become a serious problem.
 
-\section{The central question}
+\subsection{The central question}
 Ridge Regression asks:
 
 \begin{quote}
@@ -131,7 +230,7 @@ unnecessarily large coefficient values?
 This is the central idea of \textbf{regularization}. Ridge is a regularized
 linear regression method. It adds a penalty to the OLS objective.
 
-\section{What Ridge is not}
+\subsection{What Ridge is not}
 Ridge does not change the basic idea of a linear prediction. It does not
 automatically discover a nonlinear relationship. It changes how the
 coefficients are estimated by adding a preference for smaller coefficient
@@ -144,9 +243,9 @@ additional bias that shrinkage may introduce.
 \end{remark}
 
 % ==================================================
-\chapter{Multicollinearity: when predictors are highly correlated}
+\section{Multicollinearity: when predictors are highly correlated}
 
-\section{What does correlation between predictors mean?}
+\subsection{What does correlation between predictors mean?}
 Suppose a dataset contains two predictors, $x_1$ and $x_2$. If knowing $x_1$
 already tells us much of the value of $x_2$, the predictors are strongly
 correlated. They carry similar information.
@@ -160,7 +259,7 @@ overlapping information.}
 \label{fig:multicollinearity}
 \end{figure}
 
-\section{Why does this create a problem for OLS?}
+\subsection{Why does this create a problem for OLS?}
 Consider the model
 \[
 y=\beta_0+\beta_1x_1+\beta_2x_2+\varepsilon.
@@ -176,7 +275,7 @@ The model may still predict reasonably well, but the individual coefficients
 can become unstable. A small change in the sample may produce a large change
 in $\widehat\beta_1$ and $\widehat\beta_2$.
 
-\section{The matrix explanation}
+\subsection{The matrix explanation}
 The OLS estimator contains $(\X'\X)^{-1}$. The matrix $\X'\X$ summarizes
 relationships among the columns of $\X$. Strong dependence among columns
 can make this matrix close to singular.
@@ -193,7 +292,7 @@ a very small number. Small disturbances can then be magnified.
 The inverse contains $1/d_j$. If $d_j$ is tiny, the corresponding direction
 can be highly sensitive.
 
-\section{A simulation of coefficient instability}
+\subsection{A simulation of coefficient instability}
 The following illustration repeatedly samples similar data and estimates
 the same two coefficients. OLS estimates spread widely because the
 predictors are highly correlated. Ridge estimates are more concentrated.
@@ -215,9 +314,9 @@ or when prediction stability is important.
 \end{remark}
 
 % ==================================================
-\chapter{Ridge intuition: how does Ridge address the problem?}
+\section{Ridge intuition: how does Ridge address the problem?}
 
-\section{The idea before the formula}
+\subsection{The idea before the formula}
 OLS says: choose coefficients that make residuals as small as possible.
 
 Ridge says: choose coefficients that make residuals small, but also prefer
@@ -230,7 +329,7 @@ There are therefore two competing goals:
 become excessively large.
 \end{enumerate}
 
-\section{What is shrinkage?}
+\subsection{What is shrinkage?}
 Shrinkage means pulling coefficient estimates toward zero. Ridge usually
 does not force coefficients to become exactly zero. Instead, it reduces
 their magnitudes.
@@ -239,7 +338,7 @@ For example, an OLS estimate of $4.0$ might become a Ridge estimate of $3.2$.
 An OLS estimate of $-2.0$ might become $-1.5$. These numbers are only
 illustrative; actual shrinkage depends on the data and $\lambda$.
 
-\section{Why can smaller coefficients help?}
+\subsection{Why can smaller coefficients help?}
 When predictors are correlated, the model may use large positive and negative
 coefficients to compensate for one another. Such a solution can fit the
 training data but react strongly to small data changes.
@@ -247,16 +346,16 @@ training data but react strongly to small data changes.
 Ridge discourages these large coefficient combinations. The result is often
 a more stable model.
 
-\section{A key distinction}
+\subsection{A key distinction}
 Ridge does not say ``make every coefficient as close to zero as possible''
 without qualification. If that were the only goal, the all-zero vector would
 win. Ridge balances coefficient size against fit. The penalty is only one
 part of the objective.
 
 % ==================================================
-\chapter{Mathematical foundation: the Ridge cost function}
+\section{Mathematical foundation: the Ridge cost function}
 
-\section{Build the objective from the OLS objective}
+\subsection{Build the objective from the OLS objective}
 The OLS objective is
 \[
 \RSS(\bta)=\norm{\y-\X\bta}^2.
@@ -280,7 +379,7 @@ J(\bta)=\RSS(\bta)+
 }
 \]
 
-\section{Understand each part}
+\subsection{Understand each part}
 \begin{itemize}
 \item $\norm{\y-\X\bta}^2$ is the residual sum of squares. It measures
 the mismatch between observed and fitted responses.
@@ -288,7 +387,7 @@ the mismatch between observed and fitted responses.
 \item $\lambda$ controls how strongly coefficient size is penalized.
 \end{itemize}
 
-\section{Why is it called an \texorpdfstring{$L_2$}{L2} penalty?}
+\subsection{Why is it called an \texorpdfstring{$L_2$}{L2} penalty?}
 The Euclidean length of a vector is
 \[
 \norm{\bta}=\sqrt{\beta_1^2+\cdots+\beta_p^2}.
@@ -296,7 +395,7 @@ The Euclidean length of a vector is
 Ridge penalizes its square, $\norm{\bta}^2$. This is called an $L_2$
 regularization penalty.
 
-\section{The role of lambda}
+\subsection{The role of lambda}
 The parameter $\lambda$ is nonnegative:
 \[
 \lambda\geq 0.
@@ -319,24 +418,24 @@ Very large $\lambda$ & Penalized coefficients approach zero\\
 \end{tabular}
 \end{center}
 
-\section{Why squares?}
+\subsection{Why squares?}
 Squaring makes the penalty smooth and differentiable. Large coefficients
 are penalized more heavily than small ones. It also leads to a convex
 quadratic optimization problem with a convenient closed-form solution.
 
 % ==================================================
-\chapter{Derivation: deriving the Ridge Regression estimator}
+\section{Derivation: deriving the Ridge Regression estimator}
 
 This chapter derives the estimator carefully. The purpose is to understand
 where every term comes from.
 
-\section{Step 1: write the objective}
+\subsection{Step 1: write the objective}
 Assume the intercept is not included in the penalized vector for now:
 \[
 J(\bta)=(\y-\X\bta)'(\y-\X\bta)+\lambda\bta'\bta.
 \]
 
-\section{Step 2: expand the residual term}
+\subsection{Step 2: expand the residual term}
 Use the identity $(A-B)'(A-B)=A'A-A'B-B'A+B'B$:
 \[
 \begin{aligned}
@@ -356,7 +455,7 @@ J(\bta)=\y'\y-2\bta'\X'\y+
 \bta'\X'\X\bta+\lambda\bta'\bta.
 \]
 
-\section{Step 3: combine the quadratic terms}
+\subsection{Step 3: combine the quadratic terms}
 Since
 \[
 \bta'\X'\X\bta+\lambda\bta'\bta
@@ -368,7 +467,7 @@ J(\bta)=\y'\y-2\bta'\X'\y+
 \bta'(\X'\X+\lambda\I_p)\bta.
 \]
 
-\section{Step 4: differentiate}
+\subsection{Step 4: differentiate}
 We use two matrix-calculus identities:
 \[
 \frac{\partial(\mathbf c'\bta)}{\partial\bta}=\mathbf c,
@@ -382,7 +481,7 @@ The matrix $\X'\X+\lambda\I_p$ is symmetric. Hence
 =-2\X'\y+2(\X'\X+\lambda\I_p)\bta.
 \]
 
-\section{Step 5: set the gradient equal to zero}
+\subsection{Step 5: set the gradient equal to zero}
 At the minimum, the gradient vanishes:
 \[
 -2\X'\y+2(\X'\X+\lambda\I_p)\bta=\mathbf 0.
@@ -396,7 +495,7 @@ Rearrange:
 (\X'\X+\lambda\I_p)\bta=\X'\y.
 \]
 
-\section{Step 6: solve for the coefficient vector}
+\subsection{Step 6: solve for the coefficient vector}
 For $\lambda>0$, the matrix $\X'\X+\lambda\I_p$ is invertible. Therefore,
 \[
 \boxed{
@@ -406,7 +505,7 @@ For $\lambda>0$, the matrix $\X'\X+\lambda\I_p$ is invertible. Therefore,
 \]
 This is the Ridge Regression estimator.
 
-\section{Why does adding \texorpdfstring{$\lambda\I_p$}{lambda I\_p} help?}
+\subsection{Why does adding \texorpdfstring{$\lambda\I_p$}{lambda I\_p} help?}
 The identity matrix is
 \[
 \I_p=
@@ -428,7 +527,7 @@ d_1+\lambda,\ldots,d_p+\lambda.
 Since $d_j\geq0$ and $\lambda>0$, every eigenvalue is positive. The matrix
 is positive definite and therefore invertible.
 
-\section{A proof of positive definiteness}
+\subsection{A proof of positive definiteness}
 For any nonzero vector $\mathbf v$,
 \[
 \begin{aligned}
@@ -440,7 +539,7 @@ For any nonzero vector $\mathbf v$,
 \]
 This proves positive definiteness.
 
-\section{Dimensions check}
+\subsection{Dimensions check}
 If $\X$ has dimension $n\times p$, then
 \[
 \X'\X:(p\times n)(n\times p)=p\times p,
@@ -452,7 +551,7 @@ and
 The inverse matrix is $p\times p$, so the final result is $p\times1$,
 which is exactly the dimension of $\bta$.
 
-\section{A tiny numerical example}
+\subsection{A tiny numerical example}
 Suppose
 \[
 \X=\begin{bmatrix}1&1\\2&2\\3&3\end{bmatrix},
@@ -492,9 +591,9 @@ It makes the matrix-stabilizing role of Ridge especially clear.
 \end{remark}
 
 % ==================================================
-\chapter{Lambda: understanding the regularization parameter}
+\section{Lambda: understanding the regularization parameter}
 
-\section{Lambda controls the compromise}
+\subsection{Lambda controls the compromise}
 The Ridge objective is
 \[
 J(\bta)=\RSS(\bta)+\lambda\norm{\bta}^2.
@@ -502,7 +601,7 @@ J(\bta)=\RSS(\bta)+\lambda\norm{\bta}^2.
 Think of $\lambda$ as a volume control for the penalty term. A larger value
 makes large coefficients more expensive.
 
-\section{What happens at different values?}
+\subsection{What happens at different values?}
 \begin{itemize}
 \item At $\lambda=0$, Ridge is OLS, assuming a unique OLS solution.
 \item At a small positive value, coefficients are usually close to OLS.
@@ -510,7 +609,7 @@ makes large coefficients more expensive.
 \item As $\lambda\to\infty$, penalized slope coefficients approach zero.
 \end{itemize}
 
-\section{Coefficient paths}
+\subsection{Coefficient paths}
 The following graph shows how estimated coefficients can change as lambda
 moves across a range. It is generated from an illustrative dataset.
 
@@ -522,7 +621,7 @@ toward zero as the penalty becomes stronger.}
 \label{fig:paths}
 \end{figure}
 
-\section{Does larger lambda always mean a better model?}
+\subsection{Does larger lambda always mean a better model?}
 No. A very large penalty can shrink useful coefficients too much. The model
 may underfit. A very small penalty may fail to control instability. The
 goal is to find a value that performs well on data not used to fit the model.
@@ -534,9 +633,9 @@ performance on unseen observations.
 \end{remark}
 
 % ==================================================
-\chapter{Geometrical intuition: Ridge using geometry}
+\section{Geometrical intuition: Ridge using geometry}
 
-\section{The constrained version}
+\subsection{The constrained version}
 Ridge can be written in two equivalent ways for suitable choices of the
 penalty parameter and constraint size.
 
@@ -555,7 +654,7 @@ Constrained form:
 The constrained form says: find the best fit, but keep the coefficient vector
 inside a circle (in two dimensions) or a sphere (in higher dimensions).
 
-\section{Understand the contour picture}
+\subsection{Understand the contour picture}
 An RSS contour connects coefficient combinations with the same RSS.
 For a quadratic least-squares objective, these contours are ellipses.
 The OLS estimate is at the center of the lowest reachable contour.
@@ -571,7 +670,7 @@ RSS contours; the circle is an $L_2$ constraint. The points are illustrative.}
 \label{fig:geometry}
 \end{figure}
 
-\section{Why does Ridge shrink coefficients?}
+\subsection{Why does Ridge shrink coefficients?}
 The constraint limits the total squared coefficient size:
 \[
 \beta_1^2+\beta_2^2\leq t.
@@ -580,15 +679,15 @@ If the OLS point lies outside the allowed circle, Ridge cannot choose it.
 It must select a point closer to the origin. This is the geometric meaning
 of shrinkage.
 
-\section{A note about the intercept}
+\subsection{A note about the intercept}
 The usual intercept is not penalized. The circle applies to the slope
 coefficients, not to the intercept. This is one reason centering predictors
 and the response is convenient.
 
 % ==================================================
-\chapter{Bias--variance trade-off: why does Ridge introduce bias?}
+\section{Bias--variance trade-off: why does Ridge introduce bias?}
 
-\section{First, understand bias}
+\subsection{First, understand bias}
 An estimator is unbiased if its expected value equals the true parameter:
 \[
 \E[\widehat\beta_j]=\beta_j.
@@ -599,7 +698,7 @@ Ridge deliberately shrinks coefficients. Therefore, in general,
 \]
 This is why Ridge introduces bias.
 
-\section{Why would we accept bias?}
+\subsection{Why would we accept bias?}
 Because the OLS estimator can have high variance. Variance measures how much
 an estimate would change across repeated samples from the same process.
 
@@ -607,7 +706,7 @@ When predictors are highly correlated, OLS estimates can vary considerably
 from one sample to another. Ridge often reduces this variation by shrinking
 coefficients.
 
-\section{Prediction error decomposition}
+\subsection{Prediction error decomposition}
 At a fixed input value, a standard squared prediction error decomposition is
 \[
 \begin{aligned}
@@ -630,15 +729,15 @@ the exact shapes depend on the dataset and model.}
 \label{fig:bv}
 \end{figure}
 
-\section{The key lesson}
+\subsection{The key lesson}
 The goal is not to make bias zero at all costs. The goal is good prediction
 on new data. A slightly biased but stable estimator can outperform an
 unbiased estimator with high variance.
 
 % ==================================================
-\chapter{Standardization: why must we scale features?}
+\section{Standardization: why must we scale features?}
 
-\section{The problem with different units}
+\subsection{The problem with different units}
 Suppose one predictor is measured in years, with values around $20$, while
 another is measured in annual income, with values around $50{,}000$.
 The numerical sizes of their coefficients can be very different simply
@@ -651,7 +750,7 @@ Ridge penalizes coefficient magnitudes:
 If the predictor units change, the coefficients change too. Without scaling,
 the penalty can treat predictors unfairly.
 
-\section{Standardization formula}
+\subsection{Standardization formula}
 For predictor $j$, calculate its training-set mean and standard deviation:
 \[
 \bar x_j=\frac{1}{n}\sum_{i=1}^n x_{ij},
@@ -673,7 +772,7 @@ to coefficient scale, so this preprocessing is usually important.}
 \label{fig:scaling}
 \end{figure}
 
-\section{Why do we center the response?}
+\subsection{Why do we center the response?}
 Centering the response makes the intercept easier to handle. In the standard
 Ridge setup, the intercept is not penalized. After fitting centered data,
 recover it using
@@ -681,7 +780,7 @@ recover it using
 \boxed{\widehat\beta_0=\bar y-\sum_{j=1}^{p}\widehat\beta_j\bar x_j.}
 \]
 
-\section{A critical rule: avoid data leakage}
+\subsection{A critical rule: avoid data leakage}
 Calculate means and standard deviations using only the training portion of
 the data. Apply those same values to validation and test data. If you use
 the full dataset to calculate scaling statistics before splitting, information
@@ -691,15 +790,15 @@ A machine-learning pipeline handles this correctly when used inside
 cross-validation.
 
 % ==================================================
-\chapter{Practical implementation: Ridge Regression in Python}
+\section{Practical implementation: Ridge Regression in Python}
 
-\section{Install the libraries}
+\subsection{Install the libraries}
 The example uses NumPy, pandas, Matplotlib, and scikit-learn:
 \begin{lstlisting}
 python -m pip install numpy pandas matplotlib scikit-learn
 \end{lstlisting}
 
-\section{Create an illustrative dataset}
+\subsection{Create an illustrative dataset}
 We use a synthetic regression dataset so the example is reproducible and
 does not depend on downloading a file.
 
@@ -721,7 +820,7 @@ X_train, X_test, y_train, y_test = train_test_split(
 )
 \end{lstlisting}
 
-\section{Why use a pipeline?}
+\subsection{Why use a pipeline?}
 A pipeline ensures that standardization is learned from the training data
 inside each fold, then the Ridge model is fitted to the transformed data.
 This helps prevent data leakage.
@@ -743,7 +842,7 @@ predictions = model.predict(X_test)
 In scikit-learn, the parameter is named \texttt{alpha}; it plays the role
 of the Ridge penalty strength $\lambda$ in our mathematical notation.
 
-\section{Evaluate predictions}
+\subsection{Evaluate predictions}
 \begin{lstlisting}
 from sklearn.metrics import (
     mean_squared_error,
@@ -762,7 +861,7 @@ print("MAE:", mae)
 print("R-squared:", r2)
 \end{lstlisting}
 
-\section{Understand the metrics}
+\subsection{Understand the metrics}
 \begin{itemize}
 \item \textbf{MSE} averages squared prediction errors. Large errors receive
 a particularly strong penalty.
@@ -774,7 +873,7 @@ to large individual errors than MSE.
 training response mean. It can be negative on test data.
 \end{itemize}
 
-\section{Compare Ridge with OLS}
+\subsection{Compare Ridge with OLS}
 \begin{lstlisting}
 from sklearn.linear_model import LinearRegression
 from sklearn.pipeline import make_pipeline
@@ -807,9 +906,9 @@ Do not assume Ridge must win. The test result depends on the data-generating
 process and the penalty value.
 
 % ==================================================
-\chapter{Model evaluation: choosing the best lambda using cross-validation}
+\section{Model evaluation: choosing the best lambda using cross-validation}
 
-\section{Why do we need to choose lambda?}
+\subsection{Why do we need to choose lambda?}
 Lambda controls the balance between fitting the data and shrinking
 coefficients. A value that is too small may leave instability; a value that
 is too large may underfit.
@@ -817,7 +916,7 @@ is too large may underfit.
 We need a principled way to compare candidate values. Cross-validation
 estimates how well each candidate generalizes to data not used in its fit.
 
-\section{\texorpdfstring{$K$}{K}-fold cross-validation}
+\subsection{\texorpdfstring{$K$}{K}-fold cross-validation}
 The basic procedure is:
 \begin{enumerate}
 \item Divide the training data into $K$ approximately equal folds.
@@ -836,7 +935,7 @@ cross-validation.}
 \label{fig:cvflow}
 \end{figure}
 
-\section{Cross-validation score}
+\subsection{Cross-validation score}
 For squared-error loss, a conceptual $K$-fold score is
 \[
 \operatorname{CV}(\lambda)=
@@ -850,7 +949,7 @@ Here $\mathcal V_k$ is the validation fold and
 $\widehat y_i^{(-k)}(\lambda)$ is the prediction from a model trained without
 that fold.
 
-\section{Use RidgeCV with a pipeline}
+\subsection{Use RidgeCV with a pipeline}
 \begin{lstlisting}
 import numpy as np
 from sklearn.pipeline import make_pipeline
@@ -878,7 +977,7 @@ The pipeline places the scaler inside the cross-validation process, so
 each fold learns its own scaling parameters from its training portion.
 The test set remains untouched during selection.
 
-\section{Final evaluation on the test set}
+\subsection{Final evaluation on the test set}
 After selecting lambda using training data and cross-validation, evaluate
 the final fitted pipeline on the test set:
 \begin{lstlisting}
@@ -902,8 +1001,8 @@ set gradually becomes part of the model-selection process.
 \end{remark}
 
 % ==================================================
-\chapter*{Final review: the complete Ridge story}
-\addcontentsline{toc}{chapter}{Final review: the complete Ridge story}
+\section*{Final review: the complete Ridge story}
+\addcontentsline{toc}{section}{Final review: the complete Ridge story}
 
 The learning journey can be summarized in eleven connected steps:
 \begin{enumerate}
@@ -933,8 +1032,8 @@ coefficient vector are penalized.
 For a standard model with an unpenalized intercept, center the predictors
 and response or use a penalty matrix with zero in the intercept position.
 
-\chapter*{Self-test}
-\addcontentsline{toc}{chapter}{Self-test}
+\section*{Self-test}
+\addcontentsline{toc}{section}{Self-test}
 Try these questions without looking at the earlier chapters.
 
 \begin{enumerate}
@@ -952,7 +1051,7 @@ Try these questions without looking at the earlier chapters.
 \item Why should the test set be kept separate until final evaluation?
 \end{enumerate}
 
-\section*{Short answer guide}
+\subsection*{Short answer guide}
 \begin{enumerate}
 \item Residual sum of squares.
 \item Strong linear dependence among predictors.
@@ -969,8 +1068,8 @@ positive lambda.
 \item To obtain an honest estimate of generalization performance.
 \end{enumerate}
 
-\backmatter
-\chapter*{Where to go after Ridge}
+
+\section*{Where to go after Ridge}
 After mastering these eleven topics, the next natural subjects are:
 \begin{itemize}
 \item the Bayesian interpretation of Ridge Regression;

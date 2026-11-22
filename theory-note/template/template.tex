@@ -1,11 +1,11 @@
 % ==============================================================================
 % Machine Learning & Statistical Theory Notes — LaTeX Template
 % Author: Noted by Md. Inzamamul Lohani (Software Engineering, IIT, DU)
-% Based on: Lasso & Ridge Regression Revision Notes Architecture
+% Architecture: Article-based Notes with Section / Subsection Hierarchy
 % Compile: pdflatex template.tex && pdflatex template.tex
 % ==============================================================================
 
-\documentclass[11pt,a4paper,oneside]{book}
+\documentclass[11pt,a4paper]{article}
 
 % ==================== Core Packages ====================
 \usepackage[T1]{fontenc}
@@ -27,6 +27,9 @@
 \usepackage[nameinlink,noabbrev]{cleveref}
 \usepackage{caption}
 
+% Number equations per section (e.g., (1.1), (1.2))
+\numberwithin{equation}{section}
+
 % ==================== Color Palette ====================
 \definecolor{Navy}{HTML}{17324D}        % Primary headings, main emphasis
 \definecolor{Blue}{HTML}{2878B5}        % Secondary headings, key idea frame
@@ -41,13 +44,17 @@
 \definecolor{CodeGreen}{HTML}{236E41}   % Code comments
 \definecolor{CodePurple}{HTML}{73378C}  % Code strings
 
+% ==================== Topic & Metadata Definition ====================
+% Set your topic name here; it automatically populates the header, title, and metadata
+\newcommand{\topicname}{Linear Regression} % e.g., Linear Regression, Ridge Regression, Lasso Regression
+
 % ==================== Hyperlink Setup ====================
 \hypersetup{
   colorlinks=true,
   linkcolor=Navy,
   urlcolor=Blue,
   citecolor=Teal,
-  pdftitle={Theory Notes Template},
+  pdftitle={\topicname\ Notes},
   pdfauthor={Md. Inzamamul Lohani}
 }
 
@@ -124,20 +131,25 @@
 % ==================== Header & Footer Setup ====================
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small\color{Muted}\textsc{TOPIC TITLE}}   % Replace with your topic title
-\fancyhead[R]{\small\color{Muted}Revision Notes}
-\fancyfoot[C]{\small\color{Muted}\thepage}
-\renewcommand{\headrulewidth}{.4pt}
+\fancyhead[L]{Machine Learning}
+\fancyhead[R]{\topicname}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
 
 % ==================== Section Headings Styling ====================
-\titleformat{\chapter}[display]
-  {\bfseries\color{Navy}}{\Large\chaptername\ \thechapter}{4pt}{\Huge}
+% Compact and proportional hierarchy matching linear_regression_from_scratch
 \titleformat{\section}
-  {\Large\bfseries\color{Navy}}{\thesection}{.7em}{}
+  {\Large\bfseries\color{Navy}}{\thesection\quad}{0pt}{}
+\titlespacing*{\section}{0pt}{14pt}{8pt}
+
 \titleformat{\subsection}
-  {\large\bfseries\color{Blue}}{\thesubsection}{.7em}{}
+  {\large\bfseries\color{Navy}}{\thesubsection\quad}{0pt}{}
+\titlespacing*{\subsection}{0pt}{10pt}{5pt}
+
 \titleformat{\subsubsection}
-  {\normalsize\bfseries\color{Teal}}{\thesubsubsection}{.7em}{}
+  {\normalsize\bfseries\color{Teal}}{\thesubsubsection\quad}{0pt}{}
+\titlespacing*{\subsubsection}{0pt}{8pt}{4pt}
 
 % ==================== Helpful Mathematical Notation ====================
 \newcommand{\RR}{\mathbb{R}}
@@ -159,34 +171,34 @@
 \newcommand{\bhat}{\widehat{\boldsymbol{\beta}}}
 \newcommand{\eps}{\boldsymbol{\varepsilon}}
 
-% ==================== Document Title & Metadata ====================
-\title{\Huge\bfseries [Topic Name: e.g., Logistic Regression]\\[0.2em]}
-\author{Noted by Md. Inzamamul Lohani\\
-Software Engineering, IIT, DU}
-\date{\today}
-
 % ==============================================================================
 % DOCUMENT BODY
 % ==============================================================================
 \begin{document}
 
-% Title Page (matches Ridge & Lasso clean book format)
-\hypersetup{pageanchor=false}
-\maketitle
-\hypersetup{pageanchor=true}
+% ==================== Title Page ====================
+\begin{titlepage}
+  \centering
+  \vspace*{\fill}
+  {\Huge\bfseries \topicname\par}
+  \vspace{2.5em}
+  {\large Noted by Md. Inzamamul Lohani\par}
+  \vspace{0.4em}
+  {\large Software Engineering, IIT, DU\par}
+  \vspace{2em}
+  {\large \today\par}
+  \vspace*{\fill}
+\end{titlepage}
 
-% Frontmatter: Roman page numbering for Table of Contents
-\frontmatter
+\setcounter{page}{2}
 \tableofcontents
-
-% Mainmatter: Arabic page numbering starting at Page 1
-\mainmatter
+\newpage
 
 % ==============================================================================
-\chapter{The Big Picture \& Motivation}
+\section{The Big Picture \& Motivation}
 % ==============================================================================
 
-\section{Introduction and Problem Formulation}
+\subsection{Introduction and Problem Formulation}
 Begin with a clear, approachable overview of the topic. Connect it to concepts the reader already understands.
 
 In multiple linear modeling, we describe the target variable $y \in \RR^n$ via $p$ features $X \in \RR^{n \times p}$:
@@ -198,7 +210,7 @@ In multiple linear modeling, we describe the target variable $y \in \RR^n$ via $
 State the single most fundamental takeaway of this topic right here. Why does this technique exist, and what core problem does it solve?
 \end{keyidea}
 
-\section{Geometric and Intuitive Foundation}
+\subsection{Geometric and Intuitive Foundation}
 Provide the intuition before jumping deep into algebraic manipulations.
 
 \begin{intuition}[title=Visualizing the behavior]
@@ -223,10 +235,10 @@ Behavior with Collinearity & Groups correlated predictors & Picks one arbitraril
 
 
 % ==============================================================================
-\chapter{Mathematical Foundations \& Derivation}
+\section{Mathematical Foundations \& Derivation}
 % ==============================================================================
 
-\section{Objective Function Formulation}
+\subsection{Objective Function Formulation}
 Write the complete optimization problem clearly:
 \begin{equation}
   \boxed{J(\beta) = \norm{y - X\beta}_2^2 + \lambda \mathcal{R}(\beta).}
@@ -239,7 +251,7 @@ Explain each term carefully:
   \item $\lambda \geq 0$: The hyperparameter balancing fit vs complexity.
 \end{itemize}
 
-\section{Step-by-Step Derivation}
+\subsection{Step-by-Step Derivation}
 Walk through the mathematical steps systematically:
 
 \begin{enumerate}
@@ -265,10 +277,10 @@ Remember to mention edge cases, numerical instabilities, or rank deficiency (e.g
 
 
 % ==============================================================================
-\chapter{Algorithm \& Practical Implementation}
+\section{Algorithm \& Practical Implementation}
 % ==============================================================================
 
-\section{Algorithmic Optimization}
+\subsection{Algorithmic Optimization}
 Detail how the numerical optimization is implemented in practice.
 
 \begin{worked}[title=Step-by-step update rule]
@@ -278,7 +290,7 @@ Demonstrate a concrete 1D or 2D derivation of the coordinate or gradient update:
 \end{equation}
 \end{worked}
 
-\section{Python Implementation}
+\subsection{Python Implementation}
 Provide a clean, idiomatic Python code implementation:
 
 \begin{lstlisting}
@@ -302,16 +314,16 @@ def coordinate_descent_step(X: np.ndarray, y: np.ndarray, beta: np.ndarray, lam:
 
 
 % ==============================================================================
-\chapter{Practical Considerations \& Tuning}
+\section{Practical Considerations \& Tuning}
 % ==============================================================================
 
-\section{Feature Standardization}
+\subsection{Feature Standardization}
 Explain why feature scaling matters and provide the rule of thumb:
 \begin{equation}
   x_{ij}^{(\text{scaled})} = \frac{x_{ij} - \bar{x}_j}{s_j}.
 \end{equation}
 
-\section{Hyperparameter Selection via Cross-Validation}
+\subsection{Hyperparameter Selection via Cross-Validation}
 Explain the $K$-fold cross-validation scheme to find $\lambda^*$:
 \begin{itemize}
   \item Split training data into $K$ disjoint folds.
@@ -321,10 +333,10 @@ Explain the $K$-fold cross-validation scheme to find $\lambda^*$:
 
 
 % ==============================================================================
-\chapter{Revision Sheet \& Self-Test}
+\section{Revision Sheet \& Self-Test}
 % ==============================================================================
 
-\section{The Essential Formulas}
+\subsection{The Essential Formulas}
 \begin{align*}
   \text{Cost Function:}\quad& J(\beta) = \RSS(\beta) + \lambda \mathcal{R}(\beta) \\
   \text{Matrix Form:}\quad& \RSS(\beta) = y^Ty - 2y^TX\beta + \beta^TX^TX\beta \\
@@ -332,7 +344,7 @@ Explain the $K$-fold cross-validation scheme to find $\lambda^*$:
   \text{Optimal Estimator:}\quad& \bhat = (X^TX + \lambda I)^{-1} X^Ty
 \end{align*}
 
-\section{Conceptual Summary}
+\subsection{Conceptual Summary}
 \begin{itemize}
   \item Bullet 1: Core motivation and objective.
   \item Bullet 2: Mechanism of regularization / shrinkage.
@@ -340,7 +352,7 @@ Explain the $K$-fold cross-validation scheme to find $\lambda^*$:
   \item Bullet 4: Key operational assumptions and requirements (scaling, independence).
 \end{itemize}
 
-\section{Self-Test Questions}
+\subsection{Self-Test Questions}
 \begin{enumerate}
   \item Why does ordinary least squares fail when predictors are collinear?
   \item What is the geometric difference between $L_1$ and $L_2$ constraint regions?
@@ -348,7 +360,7 @@ Explain the $K$-fold cross-validation scheme to find $\lambda^*$:
   \item When is closed-form calculation preferred over iterative gradient descent?
 \end{enumerate}
 
-\section{Short Answers}
+\subsection{Short Answers}
 \begin{enumerate}
   \item $X^TX$ becomes near-singular, inflating $\Var(\bhat)$.
   \item $L_1$ has sharp corners on axes; $L_2$ is a smooth hypersphere.
