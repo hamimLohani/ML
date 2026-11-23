@@ -202,9 +202,9 @@ variables have been centered. OLS chooses coefficients by minimizing
 \[
 \boxed{\RSS(\bta)=\norm{\y-\X\bta}^2.}
 \]
-The familiar OLS estimator, when $\X'\X$ is invertible, is
+The familiar OLS estimator, when $\X^T\X$ is invertible, is
 \[
-\boxed{\bhat_{\mathrm{OLS}}=(\X'\X)^{-1}\X'\y.}
+\boxed{\bhat_{\mathrm{OLS}}=(\X^T\X)^{-1}\X^T\y.}
 \]
 
 \subsection{The hidden issue: fitting the observed data is not the whole goal}
@@ -276,7 +276,7 @@ can become unstable. A small change in the sample may produce a large change
 in $\widehat\beta_1$ and $\widehat\beta_2$.
 
 \subsection{The matrix explanation}
-The OLS estimator contains $(\X'\X)^{-1}$. The matrix $\X'\X$ summarizes
+The OLS estimator contains $(\X^T\X)^{-1}$. The matrix $\X^T\X$ summarizes
 relationships among the columns of $\X$. Strong dependence among columns
 can make this matrix close to singular.
 
@@ -285,7 +285,7 @@ different directions. If an eigenvalue is very small, inversion divides by
 a very small number. Small disturbances can then be magnified.
 
 \[
-\X'\X=\mathbf Q\mathbf\Lambda\mathbf Q',
+\X^T\X=\mathbf Q\mathbf\Lambda\mathbf Q^T,
 \qquad
 \mathbf\Lambda=\operatorname{diag}(d_1,\ldots,d_p).
 \]
@@ -368,7 +368,7 @@ J(\bta)=\norm{\y-\X\bta}^2+\lambda\norm{\bta}^2.
 \]
 Because
 \[
-\norm{\bta}^2=\bta'\bta
+\norm{\bta}^2=\bta^T\bta
 =\beta_1^2+\beta_2^2+\cdots+\beta_p^2,
 \]
 we can also write
@@ -432,75 +432,75 @@ where every term comes from.
 \subsection{Step 1: write the objective}
 Assume the intercept is not included in the penalized vector for now:
 \[
-J(\bta)=(\y-\X\bta)'(\y-\X\bta)+\lambda\bta'\bta.
+J(\bta)=(\y-\X\bta)^T(\y-\X\bta)+\lambda\bta^T\bta.
 \]
 
 \subsection{Step 2: expand the residual term}
-Use the identity $(A-B)'(A-B)=A'A-A'B-B'A+B'B$:
+Use the identity $(A-B)^T(A-B)=A^TA-A^TB-B^TA+B^TB$:
 \[
 \begin{aligned}
 J(\bta)
-&=\y'\y-\y'\X\bta-\bta'\X'\y
-+\bta'\X'\X\bta+\lambda\bta'\bta.
+&=\y^T\y-\y^T\X\bta-\bta^T\X^T\y
++\bta^T\X^T\X\bta+\lambda\bta^T\bta.
 \end{aligned}
 \]
 The two middle expressions are scalars and are transposes of one another.
 A scalar equals its transpose, so
 \[
-\y'\X\bta=\bta'\X'\y.
+\y^T\X\bta=\bta^T\X^T\y.
 \]
 Therefore,
 \[
-J(\bta)=\y'\y-2\bta'\X'\y+
-\bta'\X'\X\bta+\lambda\bta'\bta.
+J(\bta)=\y^T\y-2\bta^T\X^T\y+
+\bta^T\X^T\X\bta+\lambda\bta^T\bta.
 \]
 
 \subsection{Step 3: combine the quadratic terms}
 Since
 \[
-\bta'\X'\X\bta+\lambda\bta'\bta
-=\bta'(\X'\X+\lambda\I_p)\bta,
+\bta^T\X^T\X\bta+\lambda\bta^T\bta
+=\bta^T(\X^T\X+\lambda\I_p)\bta,
 \]
 we obtain
 \[
-J(\bta)=\y'\y-2\bta'\X'\y+
-\bta'(\X'\X+\lambda\I_p)\bta.
+J(\bta)=\y^T\y-2\bta^T\X^T\y+
+\bta^T(\X^T\X+\lambda\I_p)\bta.
 \]
 
 \subsection{Step 4: differentiate}
 We use two matrix-calculus identities:
 \[
-\frac{\partial(\mathbf c'\bta)}{\partial\bta}=\mathbf c,
+\frac{\partial(\mathbf c^T\bta)}{\partial\bta}=\mathbf c,
 \qquad
-\frac{\partial(\bta'\mathbf A\bta)}{\partial\bta}
-=(\mathbf A+\mathbf A')\bta.
+\frac{\partial(\bta^T\mathbf A\bta)}{\partial\bta}
+=(\mathbf A+\mathbf A^T)\bta.
 \]
-The matrix $\X'\X+\lambda\I_p$ is symmetric. Hence
+The matrix $\X^T\X+\lambda\I_p$ is symmetric. Hence
 \[
 \frac{\partial J}{\partial\bta}
-=-2\X'\y+2(\X'\X+\lambda\I_p)\bta.
+=-2\X^T\y+2(\X^T\X+\lambda\I_p)\bta.
 \]
 
 \subsection{Step 5: set the gradient equal to zero}
 At the minimum, the gradient vanishes:
 \[
--2\X'\y+2(\X'\X+\lambda\I_p)\bta=\mathbf 0.
+-2\X^T\y+2(\X^T\X+\lambda\I_p)\bta=\mathbf 0.
 \]
 Divide by two:
 \[
--\X'\y+(\X'\X+\lambda\I_p)\bta=\mathbf 0.
+-\X^T\y+(\X^T\X+\lambda\I_p)\bta=\mathbf 0.
 \]
 Rearrange:
 \[
-(\X'\X+\lambda\I_p)\bta=\X'\y.
+(\X^T\X+\lambda\I_p)\bta=\X^T\y.
 \]
 
 \subsection{Step 6: solve for the coefficient vector}
-For $\lambda>0$, the matrix $\X'\X+\lambda\I_p$ is invertible. Therefore,
+For $\lambda>0$, the matrix $\X^T\X+\lambda\I_p$ is invertible. Therefore,
 \[
 \boxed{
 \bhat_{\mathrm{Ridge}}
-=(\X'\X+\lambda\I_p)^{-1}\X'\y.
+=(\X^T\X+\lambda\I_p)^{-1}\X^T\y.
 }
 \]
 This is the Ridge Regression estimator.
@@ -516,11 +516,11 @@ The identity matrix is
 0&0&\cdots&1
 \end{bmatrix}.
 \]
-Thus, $\lambda\I_p$ adds $\lambda$ to every diagonal entry of $\X'\X$.
+Thus, $\lambda\I_p$ adds $\lambda$ to every diagonal entry of $\X^T\X$.
 
-More importantly, if the eigenvalues of $\X'\X$ are
+More importantly, if the eigenvalues of $\X^T\X$ are
 $d_1,\ldots,d_p$, the eigenvalues of
-$\X'\X+\lambda\I_p$ are
+$\X^T\X+\lambda\I_p$ are
 \[
 d_1+\lambda,\ldots,d_p+\lambda.
 \]
@@ -531,9 +531,9 @@ is positive definite and therefore invertible.
 For any nonzero vector $\mathbf v$,
 \[
 \begin{aligned}
-\mathbf v'(\X'\X+\lambda\I_p)\mathbf v
-&=\mathbf v'\X'\X\mathbf v+\lambda\mathbf v'\mathbf v\\
-&=(\X\mathbf v)'(\X\mathbf v)+\lambda\norm{\mathbf v}^2\\
+\mathbf v^T(\X^T\X+\lambda\I_p)\mathbf v
+&=\mathbf v^T\X^T\X\mathbf v+\lambda\mathbf v^T\mathbf v\\
+&=(\X\mathbf v)^T(\X\mathbf v)+\lambda\norm{\mathbf v}^2\\
 &=\norm{\X\mathbf v}^2+\lambda\norm{\mathbf v}^2>0.
 \end{aligned}
 \]
@@ -542,11 +542,11 @@ This proves positive definiteness.
 \subsection{Dimensions check}
 If $\X$ has dimension $n\times p$, then
 \[
-\X'\X:(p\times n)(n\times p)=p\times p,
+\X^T\X:(p\times n)(n\times p)=p\times p,
 \]
 and
 \[
-\X'\y:(p\times n)(n\times1)=p\times1.
+\X^T\y:(p\times n)(n\times1)=p\times1.
 \]
 The inverse matrix is $p\times p$, so the final result is $p\times1$,
 which is exactly the dimension of $\bta$.
@@ -560,17 +560,17 @@ Suppose
 \]
 Then
 \[
-\X'\X=\begin{bmatrix}14&14\\14&14\end{bmatrix},
+\X^T\X=\begin{bmatrix}14&14\\14&14\end{bmatrix},
 \qquad
-\X'\y=\begin{bmatrix}28\\28\end{bmatrix}.
+\X^T\y=\begin{bmatrix}28\\28\end{bmatrix}.
 \]
-The columns of $\X$ are identical, so $\X'\X$ is singular. OLS cannot
+The columns of $\X$ are identical, so $\X^T\X$ is singular. OLS cannot
 uniquely decide how to split the total slope between the two identical
 predictors.
 
 For $\lambda>0$,
 \[
-\X'\X+\lambda\I_2=
+\X^T\X+\lambda\I_2=
 \begin{bmatrix}14+\lambda&14\\14&14+\lambda\end{bmatrix}.
 \]
 Its determinant is
@@ -1023,7 +1023,7 @@ The central estimator is
 \[
 \boxed{
 \bhat_{\mathrm{Ridge}}
-=(\X'\X+\lambda\I_p)^{-1}\X'\y
+=(\X^T\X+\lambda\I_p)^{-1}\X^T\y
 }
 \]
 when the intercept has been handled separately and all entries of the
@@ -1041,7 +1041,7 @@ Try these questions without looking at the earlier chapters.
 \item What is multicollinearity?
 \item Why can multicollinearity make coefficient estimates unstable?
 \item What does the Ridge penalty measure?
-\item Why is $\lambda\I_p$ added to $\X'\X$?
+\item Why is $\lambda\I_p$ added to $\X^T\X$?
 \item What happens when $\lambda=0$?
 \item What happens to penalized coefficients as $\lambda$ becomes very large?
 \item Why does Ridge introduce bias?

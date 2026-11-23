@@ -1,0 +1,75 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\@writefile{toc}{\contentsline {section}{\numberline {1}The Big Picture \& Motivation}{3}{section.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.1}Why Do We Need Polynomial Regression?}{3}{subsection.1.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Comparison of Linear Regression vs.\ Polynomial Regression on nonlinear data. In (a), a linear model suffers from high bias, producing large systematic residuals. In (b), a degree-2 polynomial smoothly tracks the data's true underlying curvature.}}{3}{figure.caption.1}\protected@file@percent }
+\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
+\newlabel{fig:linear_vs_poly}{{1}{3}{Comparison of Linear Regression vs.\ Polynomial Regression on nonlinear data. In (a), a linear model suffers from high bias, producing large systematic residuals. In (b), a degree-2 polynomial smoothly tracks the data's true underlying curvature}{figure.caption.1}{}}
+\newlabel{fig:linear_vs_poly@cref}{{[figure][1][]1}{[1][3][]3}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.2}What Exactly is a Polynomial?}{4}{subsection.1.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Geometric behavior of polynomial functions across degrees $d \in \{1, 2, 3, 4\}$. Notice that degree $d$ introduces up to $d-1$ local extrema and inflection points.}}{4}{figure.caption.2}\protected@file@percent }
+\newlabel{fig:poly_degrees}{{2}{4}{Geometric behavior of polynomial functions across degrees $d \in \{1, 2, 3, 4\}$. Notice that degree $d$ introduces up to $d-1$ local extrema and inflection points}{figure.caption.2}{}}
+\newlabel{fig:poly_degrees@cref}{{[figure][2][]2}{[1][4][]4}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.3}The Crucial Distinction: Linear in Parameters, Nonlinear in Features}{5}{subsection.1.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.4}Comparison Table: Linear vs.\ Polynomial vs.\ Non-Parametric Models}{5}{subsection.1.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {2}Mathematical Formulation \& Normal Equations}{5}{section.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}The Univariate Polynomial Regression Model}{5}{subsection.2.1}\protected@file@percent }
+\newlabel{eq:scalar_model}{{2.1}{5}{The Univariate Polynomial Regression Model}{equation.2.1}{}}
+\newlabel{eq:scalar_model@cref}{{[equation][1][2]2.1}{[1][5][]5}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}The Vandermonde Design Matrix Representation}{6}{subsection.2.2}\protected@file@percent }
+\newlabel{eq:matrix_poly_model}{{2.2}{6}{The Vandermonde Design Matrix Representation}{equation.2.2}{}}
+\newlabel{eq:matrix_poly_model@cref}{{[equation][2][2]2.2}{[1][6][]6}{}{}{}}
+\newlabel{eq:vandermonde}{{2.4}{6}{The Vandermonde Design Matrix Representation}{equation.2.4}{}}
+\newlabel{eq:vandermonde@cref}{{[equation][4][2]2.4}{[1][6][]6}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}First-Principles Derivation of the OLS Estimator}{6}{subsection.2.3}\protected@file@percent }
+\newlabel{eq:expanded_loss}{{2.8}{6}{First-Principles Derivation of the OLS Estimator}{equation.2.8}{}}
+\newlabel{eq:expanded_loss@cref}{{[equation][8][2]2.8}{[1][6][]6}{}{}{}}
+\newlabel{eq:normal_eqs}{{2.10}{6}{First-Principles Derivation of the OLS Estimator}{equation.2.10}{}}
+\newlabel{eq:normal_eqs@cref}{{[equation][10][2]2.10}{[1][6][]6}{}{}{}}
+\newlabel{eq:ols_solution}{{2.11}{7}{First-Principles Derivation of the OLS Estimator}{equation.2.11}{}}
+\newlabel{eq:ols_solution@cref}{{[equation][11][2]2.11}{[1][6][]7}{}{}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3}Model Fitting: A Complete Worked Numerical Example}{7}{section.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}The Dataset and Problem Definition}{7}{subsection.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Step-by-Step Construction of the Design Matrix}{7}{subsection.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Computing the Gram Matrix $\mathbf  {X}^T\mathbf  {X}$}{8}{subsection.3.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}Computing the Moment Vector $\mathbf  {X}^T\mathbf  {y}$}{8}{subsection.3.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5}Matrix Inversion and Coefficient Estimation}{8}{subsection.3.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.6}Predictions, Residual Analysis, and RSS}{9}{subsection.3.6}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Fitted quadratic model $\hat  {y} = 2.35 + 0.85x + 0.75x^2$ for the 4-point worked dataset, illustrating observed points, predicted points, and the four calculated residuals.}}{10}{figure.caption.3}\protected@file@percent }
+\newlabel{fig:worked_example}{{3}{10}{Fitted quadratic model $\hat {y} = 2.35 + 0.85x + 0.75x^2$ for the 4-point worked dataset, illustrating observed points, predicted points, and the four calculated residuals}{figure.caption.3}{}}
+\newlabel{fig:worked_example@cref}{{[figure][3][]3}{[1][9][]10}{}{}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4}Multivariate Polynomials \& Feature Transformation}{10}{section.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Multivariate Polynomial Expansion}{10}{subsection.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Interaction Terms: Modeling Synergistic Relationships}{10}{subsection.4.2}\protected@file@percent }
+\newlabel{eq:bivariate_full}{{4.3}{11}{Interaction Terms: Modeling Synergistic Relationships}{equation.4.3}{}}
+\newlabel{eq:bivariate_full@cref}{{[equation][3][4]4.3}{[1][10][]11}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}The Combinatorial Explosion of Feature Space}{11}{subsection.4.3}\protected@file@percent }
+\newlabel{eq:poly_count}{{4.5}{11}{The Combinatorial Explosion of Feature Space}{equation.4.5}{}}
+\newlabel{eq:poly_count@cref}{{[equation][5][4]4.5}{[1][11][]11}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4}Data Leakage Prevention during Transformation}{11}{subsection.4.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5}Bias-Variance Trade-off, Overfitting \& Regularization}{12}{section.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Underfitting vs.\ Optimal Fit vs.\ Overfitting}{12}{subsection.5.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Comparison of polynomial fits on noisy data ($n=12$). Underfitting ($d=1$) fails to capture curvature; optimal fit ($d=4$) mirrors the true underlying cosine signal; overfitting ($d=11$) passes through every point but oscillates violently between samples.}}{12}{figure.caption.4}\protected@file@percent }
+\newlabel{fig:under_opt_over}{{4}{12}{Comparison of polynomial fits on noisy data ($n=12$). Underfitting ($d=1$) fails to capture curvature; optimal fit ($d=4$) mirrors the true underlying cosine signal; overfitting ($d=11$) passes through every point but oscillates violently between samples}{figure.caption.4}{}}
+\newlabel{fig:under_opt_over@cref}{{[figure][4][]4}{[1][12][]12}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}The Bias-Variance Decomposition}{12}{subsection.5.2}\protected@file@percent }
+\newlabel{eq:bvd}{{5.1}{12}{The Bias-Variance Decomposition}{equation.5.1}{}}
+\newlabel{eq:bvd@cref}{{[equation][1][5]5.1}{[1][12][]12}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces The Bias-Variance Trade-off curve as a function of polynomial degree $d$. Training error monotonically decreases, but test error forms a U-shaped curve, identifying the optimal model complexity.}}{13}{figure.caption.5}\protected@file@percent }
+\newlabel{fig:bias_variance}{{5}{13}{The Bias-Variance Trade-off curve as a function of polynomial degree $d$. Training error monotonically decreases, but test error forms a U-shaped curve, identifying the optimal model complexity}{figure.caption.5}{}}
+\newlabel{fig:bias_variance@cref}{{[figure][5][]5}{[1][12][]13}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Regularization: Taming Complex Polynomials}{13}{subsection.5.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {5.3.1}Ridge Regression ($L_2$ Penalty) with Polynomial Features}{13}{subsubsection.5.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {5.3.2}Lasso Regression ($L_1$ Penalty) for Feature Selection}{13}{subsubsection.5.3.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Comparison of high-degree ($d=9$) polynomial fits with and without regularization. Unregularized OLS swings violently; Ridge ($L_2$) produces a smooth, stable curve; Lasso ($L_1$) prunes non-essential higher powers.}}{14}{figure.caption.6}\protected@file@percent }
+\newlabel{fig:reg_comp}{{6}{14}{Comparison of high-degree ($d=9$) polynomial fits with and without regularization. Unregularized OLS swings violently; Ridge ($L_2$) produces a smooth, stable curve; Lasso ($L_1$) prunes non-essential higher powers}{figure.caption.6}{}}
+\newlabel{fig:reg_comp@cref}{{[figure][6][]6}{[1][13][]14}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.4}The Absolute Necessity of Feature Scaling}{14}{subsection.5.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6}Revision Sheet \& Self-Test}{14}{section.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.1}The Essential Formulas}{15}{subsection.6.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}Conceptual Checklist}{15}{subsection.6.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.3}Self-Test Questions}{15}{subsection.6.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.4}Short Answers}{15}{subsection.6.4}\protected@file@percent }
+\gdef \@abspage@last{16}

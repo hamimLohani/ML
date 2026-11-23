@@ -1,0 +1,33 @@
+\contentsline {section}{\numberline {1}The Big Picture \& Motivation}{3}{section.1}%
+\contentsline {subsection}{\numberline {1.1}Why Do We Need Polynomial Regression?}{3}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}What Exactly is a Polynomial?}{4}{subsection.1.2}%
+\contentsline {subsection}{\numberline {1.3}The Crucial Distinction: Linear in Parameters, Nonlinear in Features}{5}{subsection.1.3}%
+\contentsline {subsection}{\numberline {1.4}Comparison Table: Linear vs.\ Polynomial vs.\ Non-Parametric Models}{5}{subsection.1.4}%
+\contentsline {section}{\numberline {2}Mathematical Formulation \& Normal Equations}{5}{section.2}%
+\contentsline {subsection}{\numberline {2.1}The Univariate Polynomial Regression Model}{5}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}The Vandermonde Design Matrix Representation}{6}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}First-Principles Derivation of the OLS Estimator}{6}{subsection.2.3}%
+\contentsline {section}{\numberline {3}Model Fitting: A Complete Worked Numerical Example}{7}{section.3}%
+\contentsline {subsection}{\numberline {3.1}The Dataset and Problem Definition}{7}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Step-by-Step Construction of the Design Matrix}{7}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}Computing the Gram Matrix $\mathbf {X}^T\mathbf {X}$}{8}{subsection.3.3}%
+\contentsline {subsection}{\numberline {3.4}Computing the Moment Vector $\mathbf {X}^T\mathbf {y}$}{8}{subsection.3.4}%
+\contentsline {subsection}{\numberline {3.5}Matrix Inversion and Coefficient Estimation}{8}{subsection.3.5}%
+\contentsline {subsection}{\numberline {3.6}Predictions, Residual Analysis, and RSS}{9}{subsection.3.6}%
+\contentsline {section}{\numberline {4}Multivariate Polynomials \& Feature Transformation}{10}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Multivariate Polynomial Expansion}{10}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Interaction Terms: Modeling Synergistic Relationships}{10}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.3}The Combinatorial Explosion of Feature Space}{11}{subsection.4.3}%
+\contentsline {subsection}{\numberline {4.4}Data Leakage Prevention during Transformation}{11}{subsection.4.4}%
+\contentsline {section}{\numberline {5}Bias-Variance Trade-off, Overfitting \& Regularization}{12}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Underfitting vs.\ Optimal Fit vs.\ Overfitting}{12}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}The Bias-Variance Decomposition}{12}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}Regularization: Taming Complex Polynomials}{13}{subsection.5.3}%
+\contentsline {subsubsection}{\numberline {5.3.1}Ridge Regression ($L_2$ Penalty) with Polynomial Features}{13}{subsubsection.5.3.1}%
+\contentsline {subsubsection}{\numberline {5.3.2}Lasso Regression ($L_1$ Penalty) for Feature Selection}{13}{subsubsection.5.3.2}%
+\contentsline {subsection}{\numberline {5.4}The Absolute Necessity of Feature Scaling}{14}{subsection.5.4}%
+\contentsline {section}{\numberline {6}Revision Sheet \& Self-Test}{14}{section.6}%
+\contentsline {subsection}{\numberline {6.1}The Essential Formulas}{15}{subsection.6.1}%
+\contentsline {subsection}{\numberline {6.2}Conceptual Checklist}{15}{subsection.6.2}%
+\contentsline {subsection}{\numberline {6.3}Self-Test Questions}{15}{subsection.6.3}%
+\contentsline {subsection}{\numberline {6.4}Short Answers}{15}{subsection.6.4}%

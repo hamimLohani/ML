@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.11.18)  22 NOV 2026 15:50
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.11.18)  23 NOV 2026 17:22
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1132,8 +1132,7 @@ File: mt-msb.cfg 2005/06/01 v1.0 microtype config. file: AMS symbols (b) (RS)
 \openout5 = `ols_matrix_notes.toc'.
 
  [2{/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/lm/lm-rm.enc}{/usr/local
-/texlive/2026/texmf-dist/fonts/enc/dvips/lm/lm-mathsy.enc}{/usr/local/texlive/2
-026/texmf-dist/fonts/enc/dvips/lm/lm-mathit.enc}]
+/texlive/2026/texmf-dist/fonts/enc/dvips/lm/lm-mathit.enc}]
 LaTeX Font Info:    Trying to load font information for TS1+lmr on input line 1
 84.
 
@@ -1152,34 +1151,18 @@ LaTeX Font Info:    External font `lmex10' loaded for size
 LaTeX Font Info:    External font `lmex10' loaded for size
 (Font)              <5> on input line 201.
  [3{/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/lm/lm-ts1.enc}{/usr/loca
-l/texlive/2026/texmf-dist/fonts/enc/dvips/lm/lm-mathex.enc} <./images/matrix_di
-mensions.png>]
+l/texlive/2026/texmf-dist/fonts/enc/dvips/lm/lm-mathsy.enc}{/usr/local/texlive/
+2026/texmf-dist/fonts/enc/dvips/lm/lm-mathex.enc} <./images/matrix_dimensions.p
+ng>]
 LaTeX Font Info:    External font `lmex10' loaded for size
 (Font)              <12> on input line 269.
-
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 269.
-
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 269.
-
 File: images/matrix_dimensions.png Graphic file (type png)
 <use images/matrix_dimensions.png>
 Package pdftex.def Info: images/matrix_dimensions.png  used on input line 286.
 (pdftex.def)             Requested size: 418.82375pt x 130.98491pt.
-[4] [5]
+ [4] [5]
 LaTeX Font Info:    External font `lmex10' loaded for size
 (Font)              <14.4> on input line 397.
-
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 397.
-
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 397.
 
 [6]
 <images/residual_orthogonality.png, id=203, 402.303pt x 354.123pt>
@@ -1194,28 +1177,28 @@ LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
  ***********
 Package rerunfilecheck Info: File `ols_matrix_notes.out' has not changed.
-(rerunfilecheck)             Checksum: 134B0B391D8577DF01AF4EBB89777918;4250.
+(rerunfilecheck)             Checksum: 7FE93CF299E243825AD3408287021393;4306.
  ) 
 Here is how much of TeX's memory you used:
- 34686 strings out of 467525
- 691274 string characters out of 5418981
+ 34688 strings out of 467525
+ 691292 string characters out of 5418981
  1315052 words of memory out of 5000000
  62856 multiletter control sequences out of 15000+600000
- 732198 words of font info for 189 fonts, out of 8000000 for 9000
+ 732281 words of font info for 190 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  98i,13n,108p,1013b,574s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/local/texlive/2026/texmf-dist/fonts/type1/public/lm/lmbx10.pfb></usr/lo
 cal/texlive/2026/texmf-dist/fonts/type1/public/lm/lmbx12.pfb></usr/local/texliv
 e/2026/texmf-dist/fonts/type1/public/lm/lmex10.pfb></usr/local/texlive/2026/tex
 mf-dist/fonts/type1/public/lm/lmmi10.pfb></usr/local/texlive/2026/texmf-dist/fo
-nts/type1/public/lm/lmmi8.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/p
-ublic/lm/lmmib10.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/lm/
-lmr10.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/lm/lmr12.pfb><
-/usr/local/texlive/2026/texmf-dist/fonts/type1/public/lm/lmr8.pfb></usr/local/t
-exlive/2026/texmf-dist/fonts/type1/public/lm/lmsy10.pfb></usr/local/texlive/202
-6/texmf-dist/fonts/type1/public/lm/lmsy7.pfb></usr/local/texlive/2026/texmf-dis
+nts/type1/public/lm/lmmi7.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/p
+ublic/lm/lmmi8.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/lm/lm
+mib10.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/lm/lmr10.pfb><
+/usr/local/texlive/2026/texmf-dist/fonts/type1/public/lm/lmr12.pfb></usr/local/
+texlive/2026/texmf-dist/fonts/type1/public/lm/lmr8.pfb></usr/local/texlive/2026
+/texmf-dist/fonts/type1/public/lm/lmsy10.pfb></usr/local/texlive/2026/texmf-dis
 t/fonts/type1/public/lm/lmsy8.pfb>
-Output written on ols_matrix_notes.pdf (9 pages, 286001 bytes).
+Output written on ols_matrix_notes.pdf (9 pages, 286583 bytes).
 PDF statistics:
  315 PDF objects out of 1000 (max. 8388607)
  243 compressed objects within 3 object streams

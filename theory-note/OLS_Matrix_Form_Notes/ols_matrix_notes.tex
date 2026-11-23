@@ -198,7 +198,7 @@ Thus $\XX\boldsymbol{\beta}$ has the same dimension as $\yy$ and $\eps$.
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.92\textwidth]{images/matrix_dimensions.png}
-\caption{Dimension check for the scalar product $\yy'\XX\bhat$.}
+\caption{Dimension check for the scalar product $\yy^T\XX\bhat$.}
 \end{figure}
 
 \section{Estimates, Fitted Values, and Residuals}
@@ -233,43 +233,43 @@ In general, $\eps\ne\ee$. Do not infer properties of the unobserved disturbances
 
 The sum of squared residuals (RSS) is
 \begin{equation}
-    \RSS=\ee'\ee.
+    \RSS=\ee^T\ee.
 \end{equation}
 Since $\ee=\yy-\XX\bhat$,
 \begin{equation}
-    \RSS=(\yy-\XX\bhat)'(\yy-\XX\bhat).
+    \RSS=(\yy-\XX\bhat)^T(\yy-\XX\bhat).
     \label{eq:rss-start}
 \end{equation}
 The transpose of a product reverses the order:
 \[
-(AB)'=B'A',
+(AB)^T=B^TA^T,
 \qquad
-(A-B)'=A'-B'.
+(A-B)^T=A^T-B^T.
 \]
 Therefore,
 \[
-(\yy-\XX\bhat)'=\yy'-(\XX\bhat)'=\yy'-\bhat'\XX'.
+(\yy-\XX\bhat)^T=\yy^T-(\XX\bhat)^T=\yy^T-\bhat^T\XX^T.
 \]
 Substituting into \eqref{eq:rss-start} gives
 \begin{align}
 \RSS
-&=(\yy'-\bhat'\XX')(\yy-\XX\bhat)\\
-&=\yy'\yy-\yy'\XX\bhat-\bhat'\XX'\yy+\bhat'\XX'\XX\bhat.
+&=(\yy^T-\bhat^T\XX^T)(\yy-\XX\bhat)\\
+&=\yy^T\yy-\yy^T\XX\bhat-\bhat^T\XX^T\yy+\bhat^T\XX^T\XX\bhat.
 \end{align}
 The middle expressions are scalars. A scalar is equal to its transpose, so
 \[
-\yy'\XX\bhat=(\yy'\XX\bhat)'=\bhat'\XX'\yy.
+\yy^T\XX\bhat=(\yy^T\XX\bhat)^T=\bhat^T\XX^T\yy.
 \]
 Hence the two middle terms are equal, and
 \begin{equation}
-    \boxed{\RSS=\yy'\yy-2\bhat'\XX'\yy+\bhat'\XX'\XX\bhat.}
+    \boxed{\RSS=\yy^T\yy-2\bhat^T\XX^T\yy+\bhat^T\XX^T\XX\bhat.}
     \label{eq:rss-expanded}
 \end{equation}
 
-\subsection{Why is $\yy'\XX\bhat$ a scalar?}
+\subsection{Why is \texorpdfstring{$\yy^T\XX\bhat$}{y\textasciicircum T X \hat{\beta}} a scalar?}
 The dimensions are
 \[
-\underbrace{\yy'}_{1\times n}
+\underbrace{\yy^T}_{1\times n}
 \underbrace{\XX}_{n\times k}
 \underbrace{\bhat}_{k\times 1}.
 \]
@@ -284,7 +284,7 @@ A $1\times 1$ matrix contains one number, so it is a scalar.
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.92\textwidth]{images/matrix_dimensions.png}
-\caption{The final dimension of $\yy'\XX\bhat$ is $1\times 1$.}
+\caption{The final dimension of $\yy^T\XX\bhat$ is $1\times 1$.}
 \end{figure}
 
 \section{Differentiating RSS with Respect to the Coefficient Vector}
@@ -294,62 +294,62 @@ We choose $\bhat$ to minimize RSS. Differentiate each term in \eqref{eq:rss-expa
 \subsection{Useful matrix differentiation rules}
 For vectors $\mathbf{a}$ and $\mathbf{b}$ of compatible dimensions,
 \[
-\frac{\partial(\mathbf{b}'\mathbf{a})}{\partial\mathbf{b}}=\mathbf{a}.
+\frac{\partial(\mathbf{b}^T\mathbf{a})}{\partial\mathbf{b}}=\mathbf{a}.
 \]
 For a square matrix $A$,
 \begin{equation}
-    \frac{\partial(\boldsymbol{\beta}'A\boldsymbol{\beta})}
+    \frac{\partial(\boldsymbol{\beta}^TA\boldsymbol{\beta})}
     {\partial\boldsymbol{\beta}}
-    =(A+A')\boldsymbol{\beta}.
+    =(A+A^T)\boldsymbol{\beta}.
     \label{eq:quadratic-rule}
 \end{equation}
-If $A$ is symmetric ($A'=A$), this becomes
+If $A$ is symmetric ($A^T=A$), this becomes
 \[
-\frac{\partial(\boldsymbol{\beta}'A\boldsymbol{\beta})}
+\frac{\partial(\boldsymbol{\beta}^TA\boldsymbol{\beta})}
 {\partial\boldsymbol{\beta}}=2A\boldsymbol{\beta}.
 \]
 
 \subsection{Deriving the quadratic-form rule}
-Let $f(\boldsymbol{\beta})=\boldsymbol{\beta}'A\boldsymbol{\beta}$. Using the product rule in differential form,
+Let $f(\boldsymbol{\beta})=\boldsymbol{\beta}^TA\boldsymbol{\beta}$. Using the product rule in differential form,
 \[
-df=d\boldsymbol{\beta}'A\boldsymbol{\beta}
-+\boldsymbol{\beta}'A\,d\boldsymbol{\beta}.
+df=d\boldsymbol{\beta}^TA\boldsymbol{\beta}
++\boldsymbol{\beta}^TA\,d\boldsymbol{\beta}.
 \]
 The second term is a scalar, so it equals its transpose:
 \[
-\boldsymbol{\beta}'A\,d\boldsymbol{\beta}
-=(\boldsymbol{\beta}'A\,d\boldsymbol{\beta})'
-=d\boldsymbol{\beta}'A'\boldsymbol{\beta}.
+\boldsymbol{\beta}^TA\,d\boldsymbol{\beta}
+=(\boldsymbol{\beta}^TA\,d\boldsymbol{\beta})^T
+=d\boldsymbol{\beta}^TA^T\boldsymbol{\beta}.
 \]
 Thus
 \[
-df=d\boldsymbol{\beta}'A\boldsymbol{\beta}
-+d\boldsymbol{\beta}'A'\boldsymbol{\beta}
-=d\boldsymbol{\beta}'(A+A')\boldsymbol{\beta}.
+df=d\boldsymbol{\beta}^TA\boldsymbol{\beta}
++d\boldsymbol{\beta}^TA^T\boldsymbol{\beta}
+=d\boldsymbol{\beta}^T(A+A^T)\boldsymbol{\beta}.
 \]
-Therefore the gradient is $(A+A')\boldsymbol{\beta}$, proving \eqref{eq:quadratic-rule}.
+Therefore the gradient is $(A+A^T)\boldsymbol{\beta}$, proving \eqref{eq:quadratic-rule}.
 
 \subsection{Differentiate the three RSS terms}
 Starting from
 \[
-\RSS=\underbrace{\yy'\yy}_{\text{Term 1}}
--\underbrace{2\bhat'\XX'\yy}_{\text{Term 2}}
-+\underbrace{\bhat'\XX'\XX\bhat}_{\text{Term 3}},
+\RSS=\underbrace{\yy^T\yy}_{\text{Term 1}}
+-\underbrace{2\bhat^T\XX^T\yy}_{\text{Term 2}}
++\underbrace{\bhat^T\XX^T\XX\bhat}_{\text{Term 3}},
 \]
 we obtain:
 \begin{align*}
-\frac{\partial(\yy'\yy)}{\partial\bhat}&=0,
+\frac{\partial(\yy^T\yy)}{\partial\bhat}&=0,
 &&\text{because $\yy$ is fixed with respect to $\bhat$},\\
-\frac{\partial(-2\bhat'\XX'\yy)}{\partial\bhat}&=-2\XX'\yy,\\
-\frac{\partial(\bhat'\XX'\XX\bhat)}{\partial\bhat}
-&=\bigl(\XX'\XX+(\XX'\XX)'\bigr)\bhat\\
-&=2\XX'\XX\bhat,
-&&\text{because $\XX'\XX$ is symmetric.}
+\frac{\partial(-2\bhat^T\XX^T\yy)}{\partial\bhat}&=-2\XX^T\yy,\\
+\frac{\partial(\bhat^T\XX^T\XX\bhat)}{\partial\bhat}
+&=\bigl(\XX^T\XX+(\XX^T\XX)^T\bigr)\bhat\\
+&=2\XX^T\XX\bhat,
+&&\text{because $\XX^T\XX$ is symmetric.}
 \end{align*}
 Combining the three derivatives gives
 \begin{equation}
     \boxed{\frac{\partial\RSS}{\partial\bhat}
-    =-2\XX'\yy+2\XX'\XX\bhat.}
+    =-2\XX^T\yy+2\XX^T\XX\bhat.}
     \label{eq:rss-gradient}
 \end{equation}
 
@@ -357,28 +357,28 @@ Combining the three derivatives gives
 
 At an interior minimum, the first derivative (gradient) is zero:
 \[
--2\XX'\yy+2\XX'\XX\bhat=0.
+-2\XX^T\yy+2\XX^T\XX\bhat=0.
 \]
 Divide by $2$ and rearrange:
 \begin{equation}
-    \boxed{\XX'\XX\bhat=\XX'\yy.}
+    \boxed{\XX^T\XX\bhat=\XX^T\yy.}
     \label{eq:normal}
 \end{equation}
 These are the \textbf{normal equations}.
 
-The matrix $\XX'\XX$ is $k\times k$, square, and symmetric. If it is invertible, pre-multiply both sides of \eqref{eq:normal} by $(\XX'\XX)^{-1}$:
+The matrix $\XX^T\XX$ is $k\times k$, square, and symmetric. If it is invertible, pre-multiply both sides of \eqref{eq:normal} by $(\XX^T\XX)^{-1}$:
 \[
-(\XX'\XX)^{-1}\XX'\XX\bhat=(\XX'\XX)^{-1}\XX'\yy.
+(\XX^T\XX)^{-1}\XX^T\XX\bhat=(\XX^T\XX)^{-1}\XX^T\yy.
 \]
-Since $(\XX'\XX)^{-1}\XX'\XX=I_k$,
+Since $(\XX^T\XX)^{-1}\XX^T\XX=I_k$,
 \begin{equation}
-    \boxed{\bhat=(\XX'\XX)^{-1}\XX'\yy.}
+    \boxed{\bhat=(\XX^T\XX)^{-1}\XX^T\yy.}
     \label{eq:ols-estimator}
 \end{equation}
 This is the OLS estimator in matrix form.
 
 \subsection{When might the inverse fail to exist?}
-The inverse of $\XX'\XX$ may not exist if:
+The inverse of $\XX^T\XX$ may not exist if:
 \begin{itemize}
     \item $n<k$, so there are fewer observations than independent variables; or
     \item there is perfect multicollinearity, meaning one or more columns of $\XX$ are exact linear combinations of other columns.
@@ -389,28 +389,28 @@ The full-rank condition rules out these cases.
 
 Differentiate the gradient in \eqref{eq:rss-gradient} again with respect to $\bhat$. The Hessian matrix is
 \[
-\frac{\partial^2\RSS}{\partial\bhat\,\partial\bhat'}
-=2\XX'\XX.
+\frac{\partial^2\RSS}{\partial\bhat\,\partial\bhat^T}
+=2\XX^T\XX.
 \]
-If $\XX$ has full column rank, then $\XX'\XX$ is positive definite. Therefore the Hessian is positive definite, and the stationary point is a minimum.
+If $\XX$ has full column rank, then $\XX^T\XX$ is positive definite. Therefore the Hessian is positive definite, and the stationary point is a minimum.
 
-\section{A Fundamental OLS Property: $\XX'\ee=0$}
+\section{A Fundamental OLS Property: \texorpdfstring{$\XX^T\ee=\mathbf{0}$}{X\textasciicircum T e = 0}}
 
 Start with the normal equations:
 \[
-\XX'\XX\bhat=\XX'\yy.
+\XX^T\XX\bhat=\XX^T\yy.
 \]
 Using $\ee=\yy-\XX\bhat$,
 \begin{align*}
-\XX'\ee
-&=\XX'(\yy-\XX\bhat)\\
-&=\XX'\yy-\XX'\XX\bhat\\
-&=\XX'\yy-\XX'\yy\\
+\XX^T\ee
+&=\XX^T(\yy-\XX\bhat)\\
+&=\XX^T\yy-\XX^T\XX\bhat\\
+&=\XX^T\yy-\XX^T\yy\\
 &=\mathbf{0}.
 \end{align*}
 Therefore,
 \begin{equation}
-    \boxed{\XX'\ee=\mathbf{0}.}
+    \boxed{\XX^T\ee=\mathbf{0}.}
     \label{eq:xte}
 \end{equation}
 This says that the residual vector is orthogonal to every column of the regressor matrix.
@@ -424,7 +424,7 @@ This says that the residual vector is orthogonal to every column of the regresso
 \subsection{Column-by-column interpretation}
 If $\mathbf{x}_j$ is the $j$th column of $\XX$, then \eqref{eq:xte} implies
 \[
-\mathbf{x}_j'\ee=0
+\mathbf{x}_j^T\ee=0
 \qquad \text{for every }j=1,\ldots,k.
 \]
 In sample terms, each regressor has zero sample inner product with the residual vector. With the usual intercept specification, this also corresponds to zero sample covariance/correlation between each regressor and the residuals (provided the relevant variances are nonzero).
@@ -436,11 +436,11 @@ This is a property of the \textbf{observed regressors and residuals}. It does no
 If the regression includes an intercept, one column of $\XX$ is a vector of ones:
 \[
 \mathbf{1}=
-\begin{bmatrix}1&1&\cdots&1\end{bmatrix}'.
+\begin{bmatrix}1&1&\cdots&1\end{bmatrix}^T.
 \]
-The corresponding element of $\XX'\ee=\mathbf{0}$ is
+The corresponding element of $\XX^T\ee=\mathbf{0}$ is
 \[
-\mathbf{1}'\ee=0.
+\mathbf{1}^T\ee=0.
 \]
 Therefore,
 \begin{equation}
@@ -462,12 +462,12 @@ These two properties require an intercept in the regression.
 True model & $\yy=\XX\boldsymbol{\beta}+\eps$\\
 Fitted values & $\widehat{\yy}=\XX\bhat$\\
 Residuals & $\ee=\yy-\XX\bhat$\\
-RSS & $\RSS=\ee'\ee$\\
-Expanded RSS & $\yy'\yy-2\bhat'\XX'\yy+\bhat'\XX'\XX\bhat$\\
-RSS gradient & $-2\XX'\yy+2\XX'\XX\bhat$\\
-Normal equations & $\XX'\XX\bhat=\XX'\yy$\\
-OLS estimator & $\bhat=(\XX'\XX)^{-1}\XX'\yy$\\
-Residual orthogonality & $\XX'\ee=\mathbf{0}$\\
+RSS & $\RSS=\ee^T\ee$\\
+Expanded RSS & $\yy^T\yy-2\bhat^T\XX^T\yy+\bhat^T\XX^T\XX\bhat$\\
+RSS gradient & $-2\XX^T\yy+2\XX^T\XX\bhat$\\
+Normal equations & $\XX^T\XX\bhat=\XX^T\yy$\\
+OLS estimator & $\bhat=(\XX^T\XX)^{-1}\XX^T\yy$\\
+Residual orthogonality & $\XX^T\ee=\mathbf{0}$\\
 With an intercept & $\sum_i e_i=0$ and $\bar e=0$\\
 \bottomrule
 \end{tabular}
@@ -476,15 +476,15 @@ With an intercept & $\sum_i e_i=0$ and $\bar e=0$\\
 \section{Practice Questions}
 
 \begin{enumerate}
-    \item If $\XX$ is $n\times k$, what are the dimensions of $\XX'$, $\XX'\XX$, and $\XX'\yy$?
-    \item Why is $\yy'\XX\bhat$ a scalar?
-    \item Explain why $\yy'\XX\bhat=\bhat'\XX'\yy$.
-    \item Expand $(\yy-\XX\bhat)'(\yy-\XX\bhat)$ step by step.
-    \item Why does the derivative of $\yy'\yy$ with respect to $\bhat$ equal zero?
-    \item State the derivative of $\boldsymbol{\beta}'A\boldsymbol{\beta}$ when $A$ is symmetric.
+    \item If $\XX$ is $n\times k$, what are the dimensions of $\XX^T$, $\XX^T\XX$, and $\XX^T\yy$?
+    \item Why is $\yy^T\XX\bhat$ a scalar?
+    \item Explain why $\yy^T\XX\bhat=\bhat^T\XX^T\yy$.
+    \item Expand $(\yy-\XX\bhat)^T(\yy-\XX\bhat)$ step by step.
+    \item Why does the derivative of $\yy^T\yy$ with respect to $\bhat$ equal zero?
+    \item State the derivative of $\boldsymbol{\beta}^TA\boldsymbol{\beta}$ when $A$ is symmetric.
     \item Derive the normal equations from the RSS gradient.
-    \item Under what condition can the OLS estimator be written using $(\XX'\XX)^{-1}$?
-    \item Derive $\XX'\ee=\mathbf{0}$ from the normal equations.
+    \item Under what condition can the OLS estimator be written using $(\XX^T\XX)^{-1}$?
+    \item Derive $\XX^T\ee=\mathbf{0}$ from the normal equations.
     \item Why does including a constant imply that the residuals sum to zero?
 \end{enumerate}
 
