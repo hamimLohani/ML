@@ -1,0 +1,729 @@
+% ==============================================================================
+% Machine Learning & Statistical Theory Notes — Logistic Regression
+% Author: Noted by Md. Inzamamul Lohani (Software Engineering, IIT, DU)
+% Architecture: Article-based Notes with Section / Subsection Hierarchy
+% Compile: pdflatex logistic_regression.tex && pdflatex logistic_regression.tex
+% ==============================================================================
+
+\documentclass[11pt,a4paper]{article}
+
+% ==================== Core Packages ====================
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=25mm,headheight=15pt]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage[section]{placeins}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\usepackage{caption}
+
+% Number equations per section (e.g., (1.1), (1.2))
+\numberwithin{equation}{section}
+
+% ==================== Color Palette ====================
+\definecolor{Navy}{HTML}{17324D}        % Primary headings, main emphasis
+\definecolor{Blue}{HTML}{2878B5}        % Secondary headings, key idea frame
+\definecolor{Teal}{HTML}{168477}        % Sub-headings, intuition frame
+\definecolor{Gold}{HTML}{D18B26}        % Warnings, alerts frame
+\definecolor{PaleBlue}{HTML}{EDF5FB}    % Key idea background
+\definecolor{PaleTeal}{HTML}{EAF6F3}    % Intuition background
+\definecolor{PaleGold}{HTML}{FFF6E6}    % Warning background
+\definecolor{Ink}{HTML}{263238}         % Body text
+\definecolor{Muted}{HTML}{61717D}       % Headers, footers, meta text
+\definecolor{CodeBg}{HTML}{F7F8FA}      % Code block background
+\definecolor{CodeGreen}{HTML}{236E41}   % Code comments
+\definecolor{CodePurple}{HTML}{73378C}  % Code strings
+
+% ==================== Topic & Metadata Definition ====================
+\newcommand{\topicname}{Logistic Regression}
+
+% ==================== Hyperlink Setup ====================
+\hypersetup{
+  colorlinks=true,
+  linkcolor=Navy,
+  urlcolor=Blue,
+  citecolor=Teal,
+  pdftitle={\topicname\ Notes},
+  pdfauthor={Md. Inzamamul Lohani}
+}
+
+% Graphics directory
+\graphicspath{{figures/}}
+
+% Paragraph & list spacing
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\setlist[itemize]{leftmargin=1.5em,itemsep=2pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=1.7em,itemsep=3pt,topsep=3pt}
+\captionsetup{font=small,labelfont=bf}
+
+% ==================== Styled Callout Boxes ====================
+% 1. Key Idea Box (Blue)
+\newtcolorbox{keyidea}[1][]{
+  enhanced,breakable,
+  colback=PaleBlue,colframe=Blue,
+  boxrule=.7pt,arc=2mm,
+  left=3.5mm,right=3.5mm,top=2.5mm,bottom=2.5mm,
+  title=Key idea,fonttitle=\bfseries\color{Navy},
+  #1
+}
+
+% 2. Intuition Box (Teal)
+\newtcolorbox{intuition}[1][]{
+  enhanced,breakable,
+  colback=PaleTeal,colframe=Teal,
+  boxrule=.7pt,arc=2mm,
+  left=3.5mm,right=3.5mm,top=2.5mm,bottom=2.5mm,
+  title=Intuition,fonttitle=\bfseries\color{Navy},
+  #1
+}
+
+% 3. Warning / Important Note Box (Gold)
+\newtcolorbox{warningbox}[1][]{
+  enhanced,breakable,
+  colback=PaleGold,colframe=Gold,
+  boxrule=.7pt,arc=2mm,
+  left=3.5mm,right=3.5mm,top=2.5mm,bottom=2.5mm,
+  title=Important note,fonttitle=\bfseries\color{Navy},
+  #1
+}
+
+% 4. Worked Example Box (Clean border)
+\newtcolorbox{worked}[1][]{
+  enhanced,breakable,
+  colback=white,colframe=Muted!65,
+  boxrule=.6pt,arc=2mm,
+  left=3.5mm,right=3.5mm,top=2.5mm,bottom=2.5mm,
+  title=Worked example,fonttitle=\bfseries\color{Navy},
+  #1
+}
+
+% ==================== Code Block Styling ====================
+\lstdefinestyle{pythonstyle}{
+  language=Python,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{Navy}\bfseries,
+  commentstyle=\color{CodeGreen}\itshape,
+  stringstyle=\color{CodePurple},
+  backgroundcolor=\color{CodeBg},
+  frame=single,
+  rulecolor=\color{black!15},
+  breaklines=true,
+  showstringspaces=false,
+  numbers=left,
+  numberstyle=\tiny\color{Muted},
+  xleftmargin=1.5em,
+  framexleftmargin=1.2em
+}
+\lstset{style=pythonstyle}
+
+% ==================== Header & Footer Setup ====================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Machine Learning}
+\fancyhead[R]{\topicname}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+% ==================== Section Headings Styling ====================
+\titleformat{\section}
+  {\Large\bfseries\color{Navy}}{\thesection\quad}{0pt}{}
+\titlespacing*{\section}{0pt}{14pt}{8pt}
+
+\titleformat{\subsection}
+  {\large\bfseries\color{Navy}}{\thesubsection\quad}{0pt}{}
+\titlespacing*{\subsection}{0pt}{10pt}{5pt}
+
+\titleformat{\subsubsection}
+  {\normalsize\bfseries\color{Teal}}{\thesubsubsection\quad}{0pt}{}
+\titlespacing*{\subsubsection}{0pt}{8pt}{4pt}
+
+% ==================== Helpful Mathematical Notation ====================
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\E}{\operatorname{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\sigmoid}{\operatorname{sigmoid}}
+\newcommand{\logit}{\operatorname{logit}}
+\newcommand{\argmin}{\operatorname*{arg\,min}}
+\newcommand{\argmax}{\operatorname*{arg\,max}}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\abs}[1]{\left|#1\right|}
+
+% Vector & Matrix Bold Notation
+\newcommand{\X}{\mathbf{X}}
+\newcommand{\y}{\mathbf{y}}
+\newcommand{\I}{\mathbf{I}}
+\newcommand{\xvec}{\mathbf{x}}
+\newcommand{\pvec}{\mathbf{p}}
+\newcommand{\zvec}{\mathbf{z}}
+\newcommand{\bta}{\boldsymbol{\beta}}
+\newcommand{\bhat}{\widehat{\boldsymbol{\beta}}}
+
+% ==============================================================================
+% DOCUMENT BODY
+% ==============================================================================
+\begin{document}
+
+% ==================== Title Page ====================
+\begin{titlepage}
+  \centering
+  \vspace*{\fill}
+  {\Huge\bfseries \topicname\par}
+  \vspace{2.5em}
+  {\large Noted by Md. Inzamamul Lohani\par}
+  \vspace{0.4em}
+  {\large Software Engineering, IIT, DU\par}
+  \vspace{2em}
+  {\large \today\par}
+  \vspace*{\fill}
+\end{titlepage}
+
+\setcounter{page}{2}
+\begingroup
+\setlength{\parskip}{0pt}
+\tableofcontents
+\endgroup
+\newpage
+
+% ==============================================================================
+\section{The Big Picture \& Motivation}
+% ==============================================================================
+
+\subsection{Introduction and Problem Formulation}
+Logistic Regression is a supervised machine-learning algorithm commonly used for classification. In binary classification, the target takes one of two discrete values,
+\begin{equation}
+  Y \in \{0, 1\},
+\end{equation}
+and the model estimates the conditional probability that an observation with feature vector $\xvec$ belongs to class $1$:
+\begin{equation}
+  p = \Prob(Y = 1 \mid X = \xvec), \qquad \Prob(Y = 0 \mid X = \xvec) = 1 - p,
+\end{equation}
+so that $\Prob(Y = 0 \mid X = \xvec) + \Prob(Y = 1 \mid X = \xvec) = 1$.
+
+Common binary classification examples include:
+\begin{itemize}
+  \item Predicting whether an email is spam ($1$) or not spam ($0$).
+  \item Predicting whether a student passes ($1$) or fails ($0$).
+  \item Predicting whether a transaction is fraudulent ($1$) or legitimate ($0$).
+\end{itemize}
+
+\subsubsection*{Why not use ordinary Linear Regression directly?}
+A linear regression model predicts a continuous score:
+\begin{equation}
+  \hat{y} = \beta_0 + \beta_1 x_1 + \cdots + \beta_m x_m.
+\end{equation}
+Because the output $\hat{y}$ can take any value in $(-\infty, +\infty)$, it can easily produce predictions such as $1.7$ or $-0.4$, which cannot be interpreted as probabilities in $[0, 1]$. Logistic Regression resolves this by passing the linear score through the sigmoid function before comparing the output against the Binary Cross-Entropy (BCE) loss.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth]{logistic_pipeline.png}
+  \caption{The Logistic Regression forward pipeline: features enter a linear score, pass through the sigmoid into probabilities, and are evaluated via BCE loss.}
+  \label{fig:pipeline}
+\end{figure}
+
+\begin{keyidea}[title=Core concept]
+Despite the word \emph{regression}, standard binary Logistic Regression is a classification algorithm. It estimates class probability by squashing a linear combination of features into $(0, 1)$ via the sigmoid function, and then applies a decision rule to assign a discrete class label.
+\end{keyidea}
+
+\subsection{Geometric and Intuitive Foundation}
+To convert an unbounded linear score $z \in \RR$ into a valid probability $p \in (0, 1)$, Logistic Regression applies the \textbf{sigmoid function} (also called the logistic function):
+\begin{equation}
+  \boxed{\sigma(z) = \frac{1}{1 + e^{-z}}.}
+  \label{eq:sigmoid}
+\end{equation}
+It smoothly maps any finite real input to a value strictly between $0$ and $1$.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.82\textwidth]{sigmoid_curve.png}
+  \caption{The sigmoid maps a real-valued linear score $z$ to a probability-like output $\sigma(z) \in (0, 1)$.}
+  \label{fig:sigmoid}
+\end{figure}
+
+Useful reference values along the curve are:
+\begin{equation*}
+  \sigma(0) = 0.5, \qquad
+  \sigma(2) \approx 0.8808, \qquad
+  \sigma(-2) \approx 0.1192.
+\end{equation*}
+A positive score $z > 0$ gives a probability above $0.5$, while a negative score $z < 0$ gives a probability below $0.5$.
+
+\subsubsection*{Decision threshold}
+A predicted probability is not itself a class label. A threshold $\tau \in (0, 1)$ turns $p$ into a hard class prediction:
+\begin{equation}
+  \hat{y} =
+  \begin{cases}
+    1, & p \geq \tau, \\
+    0, & p < \tau.
+  \end{cases}
+\end{equation}
+The common default is $\tau = 0.5$ (corresponding to $z = 0$), though $\tau$ can be adjusted depending on the relative costs of false positives and false negatives.
+
+\begin{intuition}[title=Linear decision boundary]
+Because $\sigma(z)$ is strictly increasing, setting a threshold $p \geq \tau$ is equivalent to thresholding the linear score $z \geq \sigma^{-1}(\tau)$. With the default $\tau = 0.5$, the boundary is the hyperplane $\beta_0 + \beta_1 x_1 + \cdots + \beta_m x_m = 0$, making Logistic Regression a \emph{linear classifier} in feature space.
+\end{intuition}
+
+\newpage
+\subsection{Comparison: Linear Regression vs.\ Logistic Regression}
+The table below summarizes how Logistic Regression compares with ordinary Linear Regression:
+
+\begin{center}
+\begin{tabularx}{0.96\textwidth}{>{\bfseries}l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+Feature / Property & Linear Regression & Logistic Regression \\
+\midrule
+Task Type & Regression (continuous output) & Binary classification (class probabilities) \\
+Target Variable & $Y \in \RR$ & $Y \in \{0, 1\}$ \\
+Prediction Model & $\hat{y} = \xvec^T\bta$ & $p = \sigma(\xvec^T\bta) = \frac{1}{1 + e^{-\xvec^T\bta}}$ \\
+Output Range & $(-\infty, +\infty)$ & $(0, 1)$ before thresholding \\
+Objective / Loss & Mean Squared Error (MSE) / RSS & Binary Cross-Entropy (negative log-likelihood) \\
+Optimization Method & Closed-form normal equations or Gradient Descent & Iterative optimization (e.g., Gradient Descent) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+
+% ==============================================================================
+\section{Mathematical Foundations \& Derivation}
+% ==============================================================================
+
+\subsection{Model Specification, Odds, and Log-Odds}
+For $m$ features, the linear score is
+\begin{equation}
+  z = \beta_0 + \beta_1 x_1 + \cdots + \beta_m x_m,
+\end{equation}
+and the predicted probability of class $1$ is
+\begin{equation}
+  \boxed{p = \sigma(z) = \frac{1}{1 + e^{-z}}.}
+  \label{eq:logistic-model}
+\end{equation}
+In vector notation, including a leading $1$ in $\xvec = [1, x_1, \ldots, x_m]^T \in \RR^{m+1}$ for the intercept,
+\begin{equation}
+  z = \xvec^T\bta, \qquad p = \sigma(\xvec^T\bta).
+\end{equation}
+For a dataset of $n$ observations assembled into the design matrix $\X \in \RR^{n \times (m+1)}$, this becomes
+\begin{equation}
+  \zvec = \X\bta, \qquad \pvec = \sigma(\X\bta),
+\end{equation}
+where $\sigma(\cdot)$ is applied element by element.
+
+\subsubsection*{Odds and log-odds (logit)}
+If $p$ is the probability of class $1$, the \textbf{odds} compare the probability that the event occurs with the probability that it does not:
+\begin{equation}
+  \text{odds} = \frac{p}{1 - p}.
+\end{equation}
+Taking the natural logarithm gives the \textbf{log-odds}, also called the \textbf{logit}:
+\begin{equation}
+  \logit(p) = \ln\left(\frac{p}{1 - p}\right).
+\end{equation}
+Solving \cref{eq:logistic-model} for $z$ shows that Logistic Regression assumes the log-odds are a linear function of the features:
+\begin{equation}
+  \boxed{\ln\left(\frac{p}{1 - p}\right) = \beta_0 + \beta_1 x_1 + \cdots + \beta_m x_m.}
+  \label{eq:logit}
+\end{equation}
+Thus, modeling linear log-odds is mathematically equivalent to applying the sigmoid to the linear score.
+
+\subsection{The Bernoulli Model and Maximum Likelihood Estimation}
+For a single binary observation $y \in \{0, 1\}$ with predicted probability $p$, the Bernoulli probability mass function (PMF) is
+\begin{equation}
+  \Prob(Y = y \mid X = \xvec) = p^y (1 - p)^{1 - y}.
+\end{equation}
+This single formula handles both possible labels cleanly:
+\begin{align*}
+  y = 1 &\implies p^1 (1 - p)^0 = p, \\
+  y = 0 &\implies p^0 (1 - p)^1 = 1 - p.
+\end{align*}
+
+For $n$ independent observations, the joint \textbf{likelihood} is the product of individual Bernoulli probabilities:
+\begin{equation}
+  \boxed{L(\bta) = \prod_{i=1}^{n} p_i^{y_i} (1 - p_i)^{1 - y_i}.}
+  \label{eq:likelihood}
+\end{equation}
+Here each $p_i = \sigma(\xvec_i^T \bta)$ depends on $\bta$. The likelihood evaluates how compatible a parameter choice $\bta$ is with the labels actually observed.
+
+\begin{worked}[title=A small likelihood example]
+Suppose the actual labels are $(1, 0, 1)$ and a model predicts class-1 probabilities $(0.9, 0.2, 0.8)$. The probabilities assigned to the observed outcomes are $0.9$, $1 - 0.2 = 0.8$, and $0.8$, giving
+\begin{equation*}
+  L = 0.9 \times 0.8 \times 0.8 = 0.576.
+\end{equation*}
+If an alternative parameter choice yields $L = 0.378$, the first parameter choice assigns a higher joint probability to the observed labels and is preferred by the likelihood criterion.
+\end{worked}
+
+\begin{warningbox}[title=What likelihood does and does not mean]
+Likelihood is a function of the model parameters $\bta$ after the data have been observed. It is \emph{not} the probability that the parameters are true, nor does a high training likelihood guarantee generalization to unseen data; it is an estimation criterion under the assumed statistical model.
+\end{warningbox}
+
+\subsubsection*{Maximum Likelihood Estimation (MLE) and log-likelihood}
+Maximum Likelihood Estimation chooses parameter values that maximize the likelihood:
+\begin{equation}
+  \boxed{\bhat_{\mathrm{MLE}} = \argmax_{\bta} L(\bta).}
+  \label{eq:mle}
+\end{equation}
+In practice, multiplying many probabilities in $(0, 1)$ causes numerical underflow on large datasets. Taking the natural logarithm turns products into sums:
+\begin{equation}
+  \ell(\bta) = \ln L(\bta) = \sum_{i=1}^{n} \left[ y_i \ln(p_i) + (1 - y_i) \ln(1 - p_i) \right].
+  \label{eq:log-likelihood}
+\end{equation}
+Because $\ln(\cdot)$ is strictly increasing, maximizing $L(\bta)$ and maximizing $\ell(\bta)$ yield the exact same parameters:
+\begin{equation*}
+  \argmax_{\bta} L(\bta) = \argmax_{\bta} \ell(\bta).
+\end{equation*}
+
+\subsection{Objective Function Formulation: Binary Cross-Entropy}
+Negating the log-likelihood turns maximization into minimization:
+\begin{equation}
+  -\ell(\bta) = -\sum_{i=1}^{n} \left[ y_i \ln(p_i) + (1 - y_i) \ln(1 - p_i) \right].
+\end{equation}
+Dividing by $n$ gives the average \textbf{Binary Cross-Entropy (BCE)} objective, also known as \textbf{log loss}:
+\begin{equation}
+  \boxed{J(\bta) = -\frac{1}{n} \sum_{i=1}^{n} \left[ y_i \ln(p_i) + (1 - y_i) \ln(1 - p_i) \right].}
+  \label{eq:bce}
+\end{equation}
+Because the positive constant $1/n$ does not change the minimizer, maximizing likelihood is completely equivalent to minimizing average BCE:
+\begin{equation}
+  \bhat = \argmin_{\bta} J(\bta).
+\end{equation}
+Examining individual terms shows how BCE penalizes predictions:
+\begin{itemize}
+  \item For a positive observation ($y = 1$), the loss reduces to $L = -\ln(p)$.
+  \item For a negative observation ($y = 0$), the loss reduces to $L = -\ln(1 - p)$.
+\end{itemize}
+A confident correct prediction yields a near-zero loss, whereas a confident wrong prediction incurs a steeply growing penalty (for instance, when $y=1$, $p=0.9$ gives $-\ln(0.9)\approx 0.1054$, whereas $p=0.1$ gives $-\ln(0.1)\approx 2.3026$).
+
+\begin{worked}[title=Numerical BCE calculation]
+For actual labels $(1, 0, 1)$ and predicted probabilities $(0.9, 0.2, 0.7)$, the average BCE is
+\begin{equation*}
+  J = -\frac{1}{3} \left[ \ln(0.9) + \ln(1 - 0.2) + \ln(0.7) \right]
+    = -\frac{1}{3} \left[ \ln(0.9) + \ln(0.8) + \ln(0.7) \right]
+    \approx 0.2284.
+\end{equation*}
+\end{worked}
+
+\subsection{Step-by-Step Gradient Derivation}
+To derive the gradient of BCE from first principles, consider a single observation with one feature:
+\begin{equation*}
+  L = -\left[ y \ln(p) + (1 - y) \ln(1 - p) \right], \qquad
+  p = \sigma(z) = \frac{1}{1 + e^{-z}}, \qquad
+  z = \beta_0 + \beta_1 x.
+\end{equation*}
+The chain rule differentiates through the dependency path
+\begin{equation*}
+  (\beta_0, \beta_1) \longrightarrow z \longrightarrow p \longrightarrow L.
+\end{equation*}
+
+\begin{enumerate}
+  \item \textbf{Differentiate the loss $L$ with respect to $p$:}
+  \begin{align*}
+    \frac{\partial L}{\partial p}
+    &= -\left[ y\frac{1}{p} + (1 - y)\frac{-1}{1 - p} \right]
+     = -\frac{y}{p} + \frac{1 - y}{1 - p} \\
+    &= \frac{-y(1 - p) + (1 - y)p}{p(1 - p)}
+     = \frac{-y + yp + p - yp}{p(1 - p)}.
+  \end{align*}
+  Canceling the $yp$ terms leaves
+  \begin{equation}
+    \boxed{\frac{\partial L}{\partial p} = \frac{p - y}{p(1 - p)}.}
+  \end{equation}
+
+  \item \textbf{Differentiate the sigmoid $p = \sigma(z)$ with respect to $z$:}
+  Write $p = (1 + e^{-z})^{-1}$. By the chain rule,
+  \begin{equation*}
+    \frac{dp}{dz} = -(1 + e^{-z})^{-2}(-e^{-z}) = \frac{e^{-z}}{(1 + e^{-z})^2}.
+  \end{equation*}
+  Since $p = \frac{1}{1 + e^{-z}}$ and $1 - p = \frac{e^{-z}}{1 + e^{-z}}$, their product equals $\frac{e^{-z}}{(1 + e^{-z})^2}$. Therefore,
+  \begin{equation}
+    \boxed{\frac{dp}{dz} = p(1 - p).}
+    \label{eq:sigmoid-deriv}
+  \end{equation}
+
+  \item \textbf{Apply the chain rule to find $\frac{\partial L}{\partial z}$:}
+  \begin{equation}
+    \frac{\partial L}{\partial z}
+    = \frac{\partial L}{\partial p} \frac{dp}{dz}
+    = \frac{p - y}{p(1 - p)} \cdot p(1 - p)
+    \implies \boxed{\frac{\partial L}{\partial z} = p - y.}
+    \label{eq:bce-z-deriv}
+  \end{equation}
+
+  \item \textbf{Differentiate with respect to the intercept $\beta_0$:}
+  Since $z = \beta_0 + \beta_1 x$, we have $\frac{\partial z}{\partial \beta_0} = 1$, so
+  \begin{equation}
+    \boxed{\frac{\partial L}{\partial \beta_0} = \frac{\partial L}{\partial z}\frac{\partial z}{\partial \beta_0} = p - y.}
+  \end{equation}
+
+  \item \textbf{Differentiate with respect to the feature coefficient $\beta_1$:}
+  Since $\frac{\partial z}{\partial \beta_1} = x$, we obtain
+  \begin{equation}
+    \boxed{\frac{\partial L}{\partial \beta_1} = \frac{\partial L}{\partial z}\frac{\partial z}{\partial \beta_1} = (p - y)x.}
+  \end{equation}
+\end{enumerate}
+
+\begin{intuition}[title=Why the chain-rule cancellation matters]
+The $p(1 - p)$ factor in the denominator of $\frac{\partial L}{\partial p}$ cancels identically with the sigmoid derivative $\frac{dp}{dz} = p(1 - p)$. Consequently, the gradient with respect to the linear score is simply prediction error $p - y$, preventing vanishing gradients from the sigmoid derivative when computing $\nabla J(\bta)$ under BCE.
+\end{intuition}
+
+\subsection{Dataset and Matrix Form of the Gradient}
+Averaging over all $n$ observations extends the single-sample derivatives to the full dataset. The intercept and feature gradients are
+\begin{equation}
+  \boxed{\frac{\partial J}{\partial \beta_0} = \frac{1}{n} \sum_{i=1}^{n} (p_i - y_i),}
+  \qquad
+  \boxed{\frac{\partial J}{\partial \beta_j} = \frac{1}{n} \sum_{i=1}^{n} (p_i - y_i) x_{ij}.}
+\end{equation}
+Defining $x_{i0} = 1$ for every observation unifies all parameters into one formula:
+\begin{equation}
+  \frac{\partial J}{\partial \beta_j} = \frac{1}{n} \sum_{i=1}^{n} (p_i - y_i) x_{ij}, \qquad j = 0, \ldots, m.
+\end{equation}
+
+In matrix form, let $\X \in \RR^{n \times (m+1)}$ be the design matrix (including a leading column of ones), $\bta \in \RR^{(m+1) \times 1}$ the parameter vector, and $\y \in \RR^{n \times 1}$ the label vector. With $\zvec = \X\bta$ and $\pvec = \sigma(\zvec)$, the vectorized gradient of average BCE is
+\begin{equation}
+  \boxed{\nabla J(\bta) = \frac{1}{n} \X^T (\pvec - \y).}
+  \label{eq:matrix-gradient}
+\end{equation}
+Checking dimensions confirms compatibility:
+\begin{equation*}
+  \X^T : (m+1) \times n, \qquad (\pvec - \y) : n \times 1 \implies \nabla J(\bta) : (m+1) \times 1,
+\end{equation*}
+which matches the shape of $\bta$ and computes all partial derivatives in a single matrix-vector product.
+
+\begin{warningbox}[title=No closed-form solution and numerical pitfalls]
+Unlike Ordinary Least Squares, setting $\nabla J(\bta) = \mathbf{0}$ yields $\X^T \sigma(\X\bta) = \X^T \y$, which is nonlinear in $\bta$ and has no closed-form solution, so iterative optimization is required. In code, also guard against numerical overflow in $e^{-z}$ for large negative $z$ and $\ln(0)$ when $p_i$ saturates at $0$ or $1$. Additionally, if classes are linearly separable, unregularized MLE coefficients can diverge toward $\pm\infty$.
+\end{warningbox}
+
+
+% ==============================================================================
+\section{Algorithm \& Practical Implementation}
+% ==============================================================================
+
+\subsection{Algorithmic Optimization via Gradient Descent}
+With many features and observations, trying parameter combinations manually is impractical, and no closed-form normal equation exists. \textbf{Gradient Descent} minimizes $J(\bta)$ iteratively by taking steps opposite to the local gradient (the direction of steepest decrease).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{gradient_descent.png}
+  \caption{Conceptual illustration of successive gradient-descent steps moving toward a lower objective value.}
+  \label{fig:gd}
+\end{figure}
+
+For parameter $\beta_j$ and learning rate $\alpha > 0$, the update rule is
+\begin{equation}
+  \boxed{\beta_j^{(t+1)} = \beta_j^{(t)} - \alpha \frac{\partial J}{\partial \beta_j},}
+  \label{eq:gd-update}
+\end{equation}
+or equivalently in vectorized form:
+\begin{equation}
+  \boxed{\bta^{(t+1)} = \bta^{(t)} - \alpha \nabla J\bigl(\bta^{(t)}\bigr) = \bta^{(t)} - \frac{\alpha}{n} \X^T \bigl(\sigma(\X\bta^{(t)}) - \y\bigr).}
+\end{equation}
+
+\subsubsection*{A complete full-batch training loop}
+A standard full-batch Logistic Regression training loop proceeds as follows:
+\begin{enumerate}
+  \item Initialize the parameter vector $\bta$ (e.g., zeros).
+  \item Compute linear scores: $\zvec = \X\bta$.
+  \item Convert scores into probabilities: $\pvec = \sigma(\zvec)$.
+  \item Compute the average BCE loss $J(\bta)$.
+  \item Compute the gradient: $\nabla J(\bta) = \frac{1}{n}\X^T(\pvec - \y)$.
+  \item Update parameters simultaneously: $\bta \leftarrow \bta - \alpha \nabla J(\bta)$.
+  \item Repeat steps 2--6 until the stopping condition is met.
+\end{enumerate}
+
+\begin{worked}[title=Worked parameter update]
+Consider one observation ($n = 1$) with $x = 2$, $y = 1$, and predicted probability $p = 0.7$. The prediction error is
+\begin{equation*}
+  p - y = 0.7 - 1 = -0.3.
+\end{equation*}
+Therefore, the single-observation gradients are
+\begin{equation*}
+  \frac{\partial L}{\partial \beta_0} = -0.3, \qquad
+  \frac{\partial L}{\partial \beta_1} = (-0.3)(2) = -0.6.
+\end{equation*}
+Given current parameters $\beta_0 = 0.5$, $\beta_1 = 0.4$ and learning rate $\alpha = 0.1$, one gradient-descent update gives
+\begin{align*}
+  \beta_0^{\mathrm{new}} &= 0.5 - 0.1(-0.3) = 0.53, \\
+  \beta_1^{\mathrm{new}} &= 0.4 - 0.1(-0.6) = 0.46.
+\end{align*}
+In a full training iteration, predictions and gradients are averaged across the entire dataset (or a chosen mini-batch).
+\end{worked}
+
+\subsection{Python Implementation}
+Below is a clean, vectorized NumPy implementation of Logistic Regression from scratch using the exact matrix equations derived above:
+
+\begin{lstlisting}
+import numpy as np
+
+def sigmoid(z: np.ndarray) -> np.ndarray:
+    """Element-wise sigmoid with clipping for numerical stability."""
+    z_clipped = np.clip(z, -500.0, 500.0)
+    return 1.0 / (1.0 + np.exp(-z_clipped))
+
+def binary_cross_entropy(
+    y: np.ndarray, p: np.ndarray, eps: float = 1e-15
+) -> float:
+    """Average Binary Cross-Entropy loss with log-safe clipping."""
+    p_safe = np.clip(p, eps, 1.0 - eps)
+    loss = y * np.log(p_safe) + (1.0 - y) * np.log(1.0 - p_safe)
+    return float(-np.mean(loss))
+
+def fit_logistic_regression(
+    X: np.ndarray,
+    y: np.ndarray,
+    lr: float = 0.1,
+    max_iter: int = 1000,
+    tol: float = 1e-6,
+) -> np.ndarray:
+    """Fits binary Logistic Regression via full-batch gradient descent.
+    Assumes X includes a leading column of ones for the intercept.
+    """
+    n, d = X.shape
+    beta = np.zeros(d)
+    prev_loss = np.inf
+
+    for _ in range(max_iter):
+        p = sigmoid(X @ beta)
+        loss = binary_cross_entropy(y, p)
+        if abs(prev_loss - loss) < tol:
+            break
+        prev_loss = loss
+
+        grad = (X.T @ (p - y)) / n
+        beta -= lr * grad
+
+    return beta
+
+def predict_classes(
+    X: np.ndarray, beta: np.ndarray, threshold: float = 0.5
+) -> np.ndarray:
+    """Returns binary class predictions for threshold tau."""
+    probs = sigmoid(X @ beta)
+    return (probs >= threshold).astype(int)
+\end{lstlisting}
+
+
+% ==============================================================================
+\section{Practical Considerations \& Tuning}
+% ==============================================================================
+
+\subsection{Learning Rate Selection and Convergence Criteria}
+The learning rate $\alpha > 0$ governs both stability and speed of optimization:
+\begin{itemize}
+  \item \textbf{Too small:} parameter updates make slow progress, requiring many iterations.
+  \item \textbf{Reasonable:} updates steadily descend toward a minimum efficiently.
+  \item \textbf{Too large:} updates can overshoot the minimum, oscillate, or diverge.
+\end{itemize}
+
+An optimization loop has converged when progress satisfies a chosen stopping criterion, such as:
+\begin{equation}
+  \abs{J^{(t)} - J^{(t-1)}} < \varepsilon,
+\end{equation}
+where $\varepsilon > 0$ is a small tolerance, or when the gradient norm $\norm{\nabla J(\bta)}_2$ drops below a threshold or a maximum iteration budget is reached. Convergence to a training minimum does not by itself guarantee good performance on unseen data.
+
+\subsection{Feature Standardization}
+Before running gradient descent or applying regularization, numerical features should generally be standardized using training-set statistics:
+\begin{equation}
+  x_{ij}^{(\text{scaled})} = \frac{x_{ij} - \bar{x}_j}{s_j},
+  \label{eq:standardization}
+\end{equation}
+where $\bar{x}_j$ and $s_j$ are the sample mean and standard deviation of feature $j$ computed exclusively on the training set (then applied unchanged to validation and test sets to avoid data leakage). Standardization prevents features with large numerical units from creating elongated loss contours that slow gradient descent and ensures regularization penalties act fairly across predictors.
+
+\subsection{Regularization and Hyperparameter Selection}
+The basic Logistic Regression objective can be augmented with a penalty on coefficient magnitudes to curb overfitting and prevent coefficients from diverging on separable data.
+
+A common Ridge-style ($L_2$) objective is
+\begin{equation}
+  J_{\mathrm{L2}}(\bta) = J(\bta) + \lambda \sum_{j=1}^{m} \beta_j^2,
+  \label{eq:l2-obj}
+\end{equation}
+and a common Lasso-style ($L_1$) objective is
+\begin{equation}
+  J_{\mathrm{L1}}(\bta) = J(\bta) + \lambda \sum_{j=1}^{m} \abs{\beta_j}.
+  \label{eq:l1-obj}
+\end{equation}
+In both formulations, the intercept $\beta_0$ is typically excluded from the penalty, and the exact scaling factor on $\lambda$ varies across implementations. $L_2$ regularization adds a smooth penalty gradient $\frac{\partial}{\partial \beta_j}(\lambda \beta_j^2) = 2\lambda \beta_j$, whereas $L_1$ regularization is non-differentiable at zero and is handled using subgradients, coordinate descent, or proximal methods. The underlying Bernoulli likelihood model remains identical; only the training objective changes.
+
+\subsubsection*{Choosing $\lambda$ via $K$-fold cross-validation}
+To select the regularization strength $\lambda$:
+\begin{itemize}
+  \item Split the training data into $K$ disjoint folds.
+  \item Fit the model (with standardization learned inside each fold) on $K - 1$ folds across a candidate grid of $\lambda$ values, and evaluate on the held-out fold.
+  \item Select the $\lambda$ that minimizes mean validation loss (or maximizes a validation metric such as ROC-AUC or F1, depending on task goals), reserving the test set for final evaluation.
+\end{itemize}
+
+\begin{warningbox}[title=Decision threshold vs.\ regularization strength]
+Adjusting the decision threshold $\tau$ alters how predicted probabilities map to class labels after fitting, without retraining the model. By contrast, changing the regularization hyperparameter $\lambda$ changes the optimization objective and learned parameters $\bta$, so $\lambda$ must be tuned via validation or cross-validation.
+\end{warningbox}
+
+
+\newpage
+% ==============================================================================
+\section{Revision Sheet \& Self-Test}
+% ==============================================================================
+
+\subsection{The Essential Formulas}
+\begin{align*}
+  \text{Linear score:}\quad & z = \beta_0 + \sum_{j=1}^{m} \beta_j x_j \\
+  \text{Sigmoid:}\quad & p = \sigma(z) = \frac{1}{1 + e^{-z}} \\
+  \text{Odds:}\quad & \frac{p}{1 - p} \\
+  \text{Logit (log-odds):}\quad & \ln\left(\frac{p}{1 - p}\right) = \beta_0 + \sum_{j=1}^{m} \beta_j x_j \\
+  \text{Likelihood:}\quad & L(\bta) = \prod_{i=1}^{n} p_i^{y_i}(1 - p_i)^{1 - y_i} \\
+  \text{Average BCE:}\quad & J(\bta) = -\frac{1}{n} \sum_{i=1}^{n} \left[ y_i \ln p_i + (1 - y_i)\ln(1 - p_i) \right] \\
+  \text{Sigmoid derivative:}\quad & \frac{dp}{dz} = p(1 - p) \\
+  \text{Loss derivative w.r.t.\ $z$:}\quad & \frac{\partial L}{\partial z} = p - y \\
+  \text{Feature gradient:}\quad & \frac{\partial J}{\partial \beta_j} = \frac{1}{n} \sum_{i=1}^{n} (p_i - y_i) x_{ij} \qquad (x_{i0} = 1) \\
+  \text{Matrix gradient:}\quad & \nabla J(\bta) = \frac{1}{n} \X^T (\pvec - \y) \\
+  \text{Gradient update:}\quad & \bta \leftarrow \bta - \alpha \nabla J(\bta)
+\end{align*}
+
+\subsection{Conceptual Summary}
+\begin{itemize}
+  \item \textbf{Probability modeling:} Logistic Regression maps a linear score $z = \xvec^T\bta$ through the sigmoid function to model $\Prob(Y = 1 \mid X = \xvec) \in (0, 1)$, equivalent to assuming linear log-odds.
+  \item \textbf{Likelihood to BCE:} Modeling labels as Bernoulli random variables and maximizing log-likelihood is mathematically equivalent to minimizing average Binary Cross-Entropy.
+  \item \textbf{Clean gradient structure:} The chain-rule cancellation between $\frac{\partial L}{\partial p} = \frac{p - y}{p(1 - p)}$ and $\frac{dp}{dz} = p(1 - p)$ produces $\frac{\partial L}{\partial z} = p - y$, yielding the compact dataset gradient $\frac{1}{n}\X^T(\pvec - \y)$.
+  \item \textbf{Iterative optimization \& regularization:} Because no closed-form solution exists, parameters are learned iteratively (e.g., via Gradient Descent), typically with feature standardization and $L_2$/$L_1$ regularization tuned by cross-validation.
+\end{itemize}
+
+\subsection{Self-Test Questions}
+\begin{enumerate}
+  \item Why can ordinary linear regression outputs be unsuitable as probabilities?
+  \item What does the sigmoid function do to a real-valued score?
+  \item How are odds different from probability?
+  \item Why does maximizing likelihood lead to minimizing negative log-likelihood?
+  \item Why is BCE a natural objective for a Bernoulli classification model?
+  \item What does the gradient tell us about the loss?
+  \item Why is the gradient update written as parameter minus learning rate times gradient?
+  \item Derive $\frac{dp}{dz} = p(1 - p)$ from the sigmoid definition.
+  \item Show why $\frac{\partial L}{\partial z} = p - y$.
+  \item Explain the dimensions in $\nabla J(\bta) = \frac{1}{n}\X^T(\pvec - \y)$.
+\end{enumerate}
+
+\subsection{Short Answers}
+\begin{enumerate}
+  \item Linear regression outputs are unbounded in $(-\infty, +\infty)$ and can exceed $1$ or fall below $0$, violating the $[0, 1]$ requirement of probabilities.
+  \item It smoothly maps any real score $z \in \RR$ strictly into $(0, 1)$, sending $z = 0$ to $0.5$, positive scores above $0.5$, and negative scores below $0.5$.
+  \item Probability $p \in [0, 1]$ measures the chance of an event occurring, whereas $\text{odds} = \frac{p}{1 - p} \in [0, \infty)$ gives the ratio of the probability of occurrence to the probability of non-occurrence.
+  \item Because $\ln(\cdot)$ is strictly increasing, maximizing $L(\bta)$ is equivalent to maximizing $\ell(\bta) = \ln L(\bta)$, which is equivalent to minimizing $-\ell(\bta)$ (and its $1/n$-scaled average, BCE).
+  \item Average BCE is simply $-\frac{1}{n}\ln L(\bta)$ for independent Bernoulli observations, so minimizing BCE directly yields the Maximum Likelihood Estimate.
+  \item The gradient $\nabla J(\bta)$ points in the direction of steepest local increase of the loss function, and its magnitude reflects sensitivity to parameter changes.
+  \item Moving opposite to the gradient ($\bta - \alpha \nabla J(\bta)$) steps in the direction of steepest local decrease, with $\alpha > 0$ controlling the step size.
+  \item Writing $p = (1 + e^{-z})^{-1}$ gives $\frac{dp}{dz} = \frac{e^{-z}}{(1 + e^{-z})^2} = \frac{1}{1 + e^{-z}} \cdot \frac{e^{-z}}{1 + e^{-z}} = p(1 - p)$.
+  \item By the chain rule, $\frac{\partial L}{\partial z} = \frac{\partial L}{\partial p}\frac{dp}{dz} = \frac{p - y}{p(1 - p)} \cdot p(1 - p) = p - y$.
+  \item With $n$ observations and $m$ features plus an intercept, $\X^T$ has shape $(m+1) \times n$ and $(\pvec - \y)$ has shape $n \times 1$, so their product has shape $(m+1) \times 1$, matching $\bta$.
+\end{enumerate}
+
+\begin{keyidea}[title=Final Mental Model]
+Logistic Regression computes a linear score, maps it to a probability via the sigmoid function, and models binary outcomes with a Bernoulli distribution. Maximizing likelihood is equivalent to minimizing Binary Cross-Entropy, whose gradient simplifies via chain-rule cancellation to $\frac{\partial L}{\partial z} = p - y$, yielding the dataset gradient $\nabla J(\bta) = \frac{1}{n}\X^T(\pvec - \y)$ minimized iteratively by Gradient Descent.
+\end{keyidea}
+
+\end{document}

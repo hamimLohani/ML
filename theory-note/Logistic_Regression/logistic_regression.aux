@@ -1,0 +1,65 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\@writefile{toc}{\contentsline {section}{\numberline {1}The Big Picture \& Motivation}{3}{section.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.1}Introduction and Problem Formulation}{3}{subsection.1.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces The Logistic Regression forward pipeline: features enter a linear score, pass through the sigmoid into probabilities, and are evaluated via BCE loss.}}{3}{figure.caption.1}\protected@file@percent }
+\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
+\newlabel{fig:pipeline}{{1}{3}{The Logistic Regression forward pipeline: features enter a linear score, pass through the sigmoid into probabilities, and are evaluated via BCE loss}{figure.caption.1}{}}
+\newlabel{fig:pipeline@cref}{{[figure][1][]1}{[1][3][]3}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.2}Geometric and Intuitive Foundation}{4}{subsection.1.2}\protected@file@percent }
+\newlabel{eq:sigmoid}{{1.4}{4}{Geometric and Intuitive Foundation}{equation.1.4}{}}
+\newlabel{eq:sigmoid@cref}{{[equation][4][1]1.4}{[1][3][]4}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces The sigmoid maps a real-valued linear score $z$ to a probability-like output $\sigma (z) \in (0, 1)$.}}{4}{figure.caption.2}\protected@file@percent }
+\newlabel{fig:sigmoid}{{2}{4}{The sigmoid maps a real-valued linear score $z$ to a probability-like output $\sigma (z) \in (0, 1)$}{figure.caption.2}{}}
+\newlabel{fig:sigmoid@cref}{{[figure][2][]2}{[1][4][]4}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.3}Comparison: Linear Regression vs.\ Logistic Regression}{5}{subsection.1.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {2}Mathematical Foundations \& Derivation}{5}{section.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}Model Specification, Odds, and Log-Odds}{5}{subsection.2.1}\protected@file@percent }
+\newlabel{eq:logistic-model}{{2.2}{5}{Model Specification, Odds, and Log-Odds}{equation.2.2}{}}
+\newlabel{eq:logistic-model@cref}{{[equation][2][2]2.2}{[1][5][]5}{}{}{}}
+\newlabel{eq:logit}{{2.7}{5}{}{equation.2.7}{}}
+\newlabel{eq:logit@cref}{{[equation][7][2]2.7}{[1][5][]5}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}The Bernoulli Model and Maximum Likelihood Estimation}{6}{subsection.2.2}\protected@file@percent }
+\newlabel{eq:likelihood}{{2.9}{6}{The Bernoulli Model and Maximum Likelihood Estimation}{equation.2.9}{}}
+\newlabel{eq:likelihood@cref}{{[equation][9][2]2.9}{[1][6][]6}{}{}{}}
+\newlabel{eq:mle}{{2.10}{6}{}{equation.2.10}{}}
+\newlabel{eq:mle@cref}{{[equation][10][2]2.10}{[1][6][]6}{}{}{}}
+\newlabel{eq:log-likelihood}{{2.11}{6}{}{equation.2.11}{}}
+\newlabel{eq:log-likelihood@cref}{{[equation][11][2]2.11}{[1][6][]6}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}Objective Function Formulation: Binary Cross-Entropy}{7}{subsection.2.3}\protected@file@percent }
+\newlabel{eq:bce}{{2.13}{7}{Objective Function Formulation: Binary Cross-Entropy}{equation.2.13}{}}
+\newlabel{eq:bce@cref}{{[equation][13][2]2.13}{[1][7][]7}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.4}Step-by-Step Gradient Derivation}{7}{subsection.2.4}\protected@file@percent }
+\newlabel{eq:sigmoid-deriv}{{2.16}{8}{Step-by-Step Gradient Derivation}{equation.2.16}{}}
+\newlabel{eq:sigmoid-deriv@cref}{{[equation][16][2]2.16}{[1][7][]8}{}{}{}}
+\newlabel{eq:bce-z-deriv}{{2.17}{8}{Step-by-Step Gradient Derivation}{equation.2.17}{}}
+\newlabel{eq:bce-z-deriv@cref}{{[equation][17][2]2.17}{[1][8][]8}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.5}Dataset and Matrix Form of the Gradient}{8}{subsection.2.5}\protected@file@percent }
+\newlabel{eq:matrix-gradient}{{2.22}{8}{Dataset and Matrix Form of the Gradient}{equation.2.22}{}}
+\newlabel{eq:matrix-gradient@cref}{{[equation][22][2]2.22}{[1][8][]8}{}{}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3}Algorithm \& Practical Implementation}{9}{section.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Algorithmic Optimization via Gradient Descent}{9}{subsection.3.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Conceptual illustration of successive gradient-descent steps moving toward a lower objective value.}}{9}{figure.caption.3}\protected@file@percent }
+\newlabel{fig:gd}{{3}{9}{Conceptual illustration of successive gradient-descent steps moving toward a lower objective value}{figure.caption.3}{}}
+\newlabel{fig:gd@cref}{{[figure][3][]3}{[1][9][]9}{}{}{}}
+\newlabel{eq:gd-update}{{3.1}{9}{Algorithmic Optimization via Gradient Descent}{equation.3.1}{}}
+\newlabel{eq:gd-update@cref}{{[equation][1][3]3.1}{[1][9][]9}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Python Implementation}{10}{subsection.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4}Practical Considerations \& Tuning}{11}{section.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Learning Rate Selection and Convergence Criteria}{11}{subsection.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Feature Standardization}{11}{subsection.4.2}\protected@file@percent }
+\newlabel{eq:standardization}{{4.2}{11}{Feature Standardization}{equation.4.2}{}}
+\newlabel{eq:standardization@cref}{{[equation][2][4]4.2}{[1][11][]11}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Regularization and Hyperparameter Selection}{12}{subsection.4.3}\protected@file@percent }
+\newlabel{eq:l2-obj}{{4.3}{12}{Regularization and Hyperparameter Selection}{equation.4.3}{}}
+\newlabel{eq:l2-obj@cref}{{[equation][3][4]4.3}{[1][12][]12}{}{}{}}
+\newlabel{eq:l1-obj}{{4.4}{12}{Regularization and Hyperparameter Selection}{equation.4.4}{}}
+\newlabel{eq:l1-obj@cref}{{[equation][4][4]4.4}{[1][12][]12}{}{}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5}Revision Sheet \& Self-Test}{13}{section.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}The Essential Formulas}{13}{subsection.5.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Conceptual Summary}{13}{subsection.5.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Self-Test Questions}{13}{subsection.5.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.4}Short Answers}{14}{subsection.5.4}\protected@file@percent }
+\gdef \@abspage@last{14}
