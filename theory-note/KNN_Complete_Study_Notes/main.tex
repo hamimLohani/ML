@@ -1,0 +1,743 @@
+% ==============================================================================
+% Machine Learning & Statistical Theory Notes — K-Nearest Neighbors (KNN)
+% Author: Noted by Md. Inzamamul Lohani (Software Engineering, IIT, DU)
+% Architecture: Article-based Notes with Section / Subsection Hierarchy
+% Compile: pdflatex main.tex && pdflatex main.tex
+% ==============================================================================
+
+\documentclass[11pt,a4paper]{article}
+
+% ==================== Core Packages ====================
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=25mm,headheight=15pt]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage[section]{placeins}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\usepackage{caption}
+
+% Number equations per section (e.g., (1.1), (1.2))
+\numberwithin{equation}{section}
+
+% ==================== Color Palette ====================
+\definecolor{Navy}{HTML}{17324D}        % Primary headings, main emphasis
+\definecolor{Blue}{HTML}{2878B5}        % Secondary headings, key idea frame
+\definecolor{Teal}{HTML}{168477}        % Sub-headings, intuition frame
+\definecolor{Gold}{HTML}{D18B26}        % Warnings, alerts frame
+\definecolor{PaleBlue}{HTML}{EDF5FB}    % Key idea background
+\definecolor{PaleTeal}{HTML}{EAF6F3}    % Intuition background
+\definecolor{PaleGold}{HTML}{FFF6E6}    % Warning background
+\definecolor{Ink}{HTML}{263238}         % Body text
+\definecolor{Muted}{HTML}{61717D}       % Headers, footers, meta text
+\definecolor{CodeBg}{HTML}{F7F8FA}      % Code block background
+\definecolor{CodeGreen}{HTML}{236E41}   % Code comments
+\definecolor{CodePurple}{HTML}{73378C}  % Code strings
+
+% ==================== Topic & Metadata Definition ====================
+\newcommand{\topicname}{K-Nearest Neighbors (KNN)}
+
+% ==================== Hyperlink Setup ====================
+\hypersetup{
+  colorlinks=true,
+  linkcolor=Navy,
+  urlcolor=Blue,
+  citecolor=Teal,
+  pdftitle={\topicname\ Notes},
+  pdfauthor={Md. Inzamamul Lohani}
+}
+
+% Graphics directory
+\graphicspath{{images/}}
+
+% Paragraph & list spacing
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\setlist[itemize]{leftmargin=1.5em,itemsep=2pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=1.7em,itemsep=3pt,topsep=3pt}
+\captionsetup{font=small,labelfont=bf}
+
+% ==================== Styled Callout Boxes ====================
+% 1. Key Idea Box (Blue)
+\newtcolorbox{keyidea}[1][]{
+  enhanced,breakable,
+  colback=PaleBlue,colframe=Blue,
+  boxrule=.7pt,arc=2mm,
+  left=3.5mm,right=3.5mm,top=2.5mm,bottom=2.5mm,
+  title=Key idea,fonttitle=\bfseries\color{Navy},
+  #1
+}
+
+% 2. Intuition Box (Teal)
+\newtcolorbox{intuition}[1][]{
+  enhanced,breakable,
+  colback=PaleTeal,colframe=Teal,
+  boxrule=.7pt,arc=2mm,
+  left=3.5mm,right=3.5mm,top=2.5mm,bottom=2.5mm,
+  title=Intuition,fonttitle=\bfseries\color{Navy},
+  #1
+}
+
+% 3. Warning / Important Note Box (Gold)
+\newtcolorbox{warningbox}[1][]{
+  enhanced,breakable,
+  colback=PaleGold,colframe=Gold,
+  boxrule=.7pt,arc=2mm,
+  left=3.5mm,right=3.5mm,top=2.5mm,bottom=2.5mm,
+  title=Important note,fonttitle=\bfseries\color{Navy},
+  #1
+}
+
+% 4. Worked Example Box (Clean border)
+\newtcolorbox{worked}[1][]{
+  enhanced,breakable,
+  colback=white,colframe=Muted!65,
+  boxrule=.6pt,arc=2mm,
+  left=3.5mm,right=3.5mm,top=2.5mm,bottom=2.5mm,
+  title=Worked example,fonttitle=\bfseries\color{Navy},
+  #1
+}
+
+% ==================== Code Block Styling ====================
+\lstdefinestyle{pythonstyle}{
+  language=Python,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{Navy}\bfseries,
+  commentstyle=\color{CodeGreen}\itshape,
+  stringstyle=\color{CodePurple},
+  backgroundcolor=\color{CodeBg},
+  frame=single,
+  rulecolor=\color{black!15},
+  breaklines=true,
+  showstringspaces=false,
+  numbers=left,
+  numberstyle=\tiny\color{Muted},
+  xleftmargin=1.5em,
+  framexleftmargin=1.2em
+}
+\lstset{style=pythonstyle}
+
+% ==================== Header & Footer Setup ====================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Machine Learning}
+\fancyhead[R]{\topicname}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+% ==================== Section Headings Styling ====================
+\titleformat{\section}
+  {\Large\bfseries\color{Navy}}{\thesection\quad}{0pt}{}
+\titlespacing*{\section}{0pt}{14pt}{8pt}
+
+\titleformat{\subsection}
+  {\large\bfseries\color{Navy}}{\thesubsection\quad}{0pt}{}
+\titlespacing*{\subsection}{0pt}{10pt}{5pt}
+
+\titleformat{\subsubsection}
+  {\normalsize\bfseries\color{Teal}}{\thesubsubsection\quad}{0pt}{}
+\titlespacing*{\subsubsection}{0pt}{8pt}{4pt}
+
+% ==================== Helpful Mathematical Notation ====================
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\E}{\operatorname{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\argmin}{\operatorname*{arg\,min}}
+\newcommand{\argmax}{\operatorname*{arg\,max}}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\abs}[1]{\left|#1\right|}
+
+% Vector & Matrix Bold Notation
+\newcommand{\X}{\mathbf{X}}
+\newcommand{\y}{\mathbf{y}}
+\newcommand{\xvec}{\mathbf{x}}
+\newcommand{\zvec}{\mathbf{z}}
+
+% ==============================================================================
+% DOCUMENT BODY
+% ==============================================================================
+\begin{document}
+
+% ==================== Title Page ====================
+\begin{titlepage}
+  \centering
+  \vspace*{\fill}
+  {\Huge\bfseries \topicname\par}
+  \vspace{1.2em}
+  {\Large\color{Muted} A Detailed Study Note for Supervised Classification\par}
+  \vspace{2.5em}
+  {\large Noted by Md. Inzamamul Lohani\par}
+  \vspace{0.4em}
+  {\large Software Engineering, IIT, DU\par}
+  \vspace{2em}
+  {\large \today\par}
+  \vspace*{\fill}
+\end{titlepage}
+
+\setcounter{page}{2}
+\begingroup
+\setlength{\parskip}{0pt}
+\tableofcontents
+\endgroup
+\newpage
+
+% ==============================================================================
+\section{The Big Picture \& Motivation}
+% ==============================================================================
+
+\subsection{Introduction and Problem Formulation}
+Supervised machine learning algorithms operate on labelled datasets containing paired observations $\{(\mathbf{x}_i, y_i)\}_{i=1}^n$, where each feature vector $\mathbf{x}_i \in \RR^m$ describes measurable attributes and $y_i$ represents the known ground-truth outcome. When the target variable is continuous (such as house price or stock return), the task is \emph{regression}. When the target is discrete and categorical (such as classifying an email as \texttt{spam} vs.\ \texttt{not spam}, or determining whether a patient has a particular medical condition), the task is \emph{classification}.
+
+K-Nearest Neighbors (KNN) is one of the foundational algorithms in supervised machine learning. Developed initially by Evelyn Fix and Joseph Hodges in 1951 and later expanded by Thomas Cover, KNN operates on a simple and powerful core assumption: \textbf{nearby observations in feature space often belong to the same class}. 
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.72\linewidth]{knn_neighborhood.png}
+  \caption{A query point $\mathbf{x}_q$ situated in feature space surrounded by labelled training observations. The $k$ nearest neighbors cast votes to determine the predicted label of the query point.}
+  \label{fig:neighborhood}
+\end{figure}
+
+\begin{keyidea}[title={Core concept}]
+K-Nearest Neighbors is a non-parametric, instance-based (``lazy'') supervised classification algorithm. Instead of learning an explicit parameterized model (such as coefficient weights $\boldsymbol{\beta}$ in logistic regression) during training, KNN retains the raw dataset and defers all computational effort to prediction time, classifying each new query based on a majority vote among its $k$ closest metric neighbors.
+\end{keyidea}
+
+\subsection{Why KNN is a Lazy Learner}
+In traditional machine learning paradigms, algorithms are broadly divided into two major families based on when learning takes place:
+\begin{enumerate}
+  \item \textbf{Eager Learners (e.g., Logistic Regression, Support Vector Machines, Neural Networks):} Eager learners process the training data upfront to optimize an objective function, abstracting the training data into a compact set of model parameters (weights). Once fitted, the raw training data can be discarded; predictions require only evaluating the compact parametric function.
+  \item \textbf{Lazy / Instance-Based Learners (e.g., KNN):} KNN performs virtually zero computation during the ``fitting'' stage—it simply stores the training feature vectors and their corresponding labels into memory ($O(1)$ training time). When a new query point $\mathbf{x}_q$ arrives, the algorithm scans the stored dataset, computes pairwise distances to all training points, extracts the $k$ closest neighbors, and determines the predicted class.
+\end{enumerate}
+
+\subsection{The Five-Step Algorithmic Workflow}
+The operational pipeline of KNN follows five sequential steps:
+\begin{enumerate}
+  \item \textbf{Store Data:} Memorize the clean, labelled training dataset $(\mathbf{X}, \mathbf{y})$.
+  \item \textbf{Select Hyperparameters:} Choose an appropriate distance metric $d(\cdot, \cdot)$ and the number of neighbors $k$.
+  \item \textbf{Calculate Distances:} Measure the distance between the query instance $\mathbf{x}_q$ and every instance $\mathbf{x}_i$ in the training database.
+  \item \textbf{Identify Nearest Neighbors:} Select the $k$ instances corresponding to the smallest distance values.
+  \item \textbf{Combine Labels (Vote):} Aggregate the labels of these $k$ neighbors (typically via majority vote or distance-weighted voting) to output the predicted class $\hat{y}_q$.
+\end{enumerate}
+
+\subsection{Geometric and Intuitive Foundation}
+Geometrically, KNN partitions the feature space according to the proximity of the training points. In the simplest case where $k=1$, the decision regions partition the space into a \textbf{Voronoi tessellation}: every point in the space is assigned to the class of the single nearest training exemplar. 
+
+\begin{intuition}[title={Locality and Non-parametric Flexibility}]
+Because KNN makes decisions locally using small spatial neighborhoods rather than enforcing a global algebraic functional form (such as a linear hyperplane $\mathbf{x}^T\boldsymbol{\beta} = 0$), it makes no strong assumptions about the underlying data distribution. It naturally contours around irregular, multi-modal, and non-linearly separable decision boundaries without requiring explicit polynomial feature transformations or kernel tricks.
+\end{intuition}
+
+\subsection{Comparison: KNN vs.\ Parametric Classifiers}
+To understand when to choose KNN over alternative approaches, consider how it compares with standard parametric classifiers such as Logistic Regression:
+
+\begin{center}
+\begin{tabularx}{0.96\textwidth}{>{\bfseries}l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+Feature / Property & K-Nearest Neighbors (KNN) & Logistic Regression \\
+\midrule
+Learning Paradigm & Instance-based (lazy learner) & Model-based (eager learner) \\
+Model Representation & Retains entire training dataset & Fixed vector of parameters $\boldsymbol{\beta} \in \RR^{m+1}$ \\
+Training Complexity & $O(1)$ trivial memorization & Iterative numerical optimization \\
+Prediction Complexity & $O(nm)$ brute-force per query & $O(m)$ single inner-product evaluation \\
+Decision Boundary & Highly non-linear, local, adaptive & Linear hyperplane in feature space \\
+Memory Consumption & Scales directly with training size $n$ & Minimal; stores only $m+1$ weights \\
+Distributional Assumptions & None (non-parametric) & Linear log-odds relationship \\
+Handling High Dimensions & Severely degraded by curse of dimensionality & Robust with regularization ($L_1 / L_2$) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+
+% ==============================================================================
+\section{Mathematical Foundations \& Distance Metrics}
+% ==============================================================================
+
+\subsection{Mathematical Formulation of KNN}
+Let the training dataset consist of $n$ observations across $m$ numerical features, organized into a design matrix $\mathbf{X} \in \RR^{n \times m}$ and label vector $\mathbf{y} \in \{1, 2, \ldots, C\}^n$:
+\begin{equation}
+  \mathbf{X} = \begin{bmatrix} \mathbf{x}_1^T \\ \mathbf{x}_2^T \\ \vdots \\ \mathbf{x}_n^T \end{bmatrix} \in \RR^{n \times m}, \qquad
+  \mathbf{y} = \begin{bmatrix} y_1 \\ y_2 \\ \vdots \\ y_n \end{bmatrix} \in \{1, \ldots, C\}^n.
+\end{equation}
+Given an unlabelled query point $\mathbf{x}_q \in \RR^m$, we compute its distance $d_i = d(\mathbf{x}_q, \mathbf{x}_i)$ to every training example $\mathbf{x}_i$ for $i \in \{1, \ldots, n\}$. The set of indices corresponding to the $k$ smallest distances is denoted by $N_k(\mathbf{x}_q)$:
+\begin{equation}
+  N_k(\mathbf{x}_q) = \operatorname{arg\,kmin}_{i \in \{1, \ldots, n\}} d(\mathbf{x}_q, \mathbf{x}_i).
+  \label{eq:neighborhood}
+\end{equation}
+
+For any class $c \in \{1, \ldots, C\}$, we define the total vote count received from the neighborhood as:
+\begin{equation}
+  V(c \mid \mathbf{x}_q) = \sum_{i \in N_k(\mathbf{x}_q)} \mathbb{1}(y_i = c),
+\end{equation}
+where $\mathbb{1}(\cdot)$ is the standard indicator function:
+\begin{equation}
+  \mathbb{1}(P) = \begin{cases} 1, & \text{if } P \text{ is true}, \\ 0, & \text{otherwise.} \end{cases}
+\end{equation}
+The predicted class label $\hat{y}_q$ is selected by the majority-vote rule:
+\begin{equation}
+  \boxed{\hat{y}_q = \argmax_{c \in \{1, \dots, C\}} V(c \mid \mathbf{x}_q) = \operatorname{mode}\{y_i : i \in N_k(\mathbf{x}_q)\}.}
+  \label{eq:majority_rule}
+\end{equation}
+Similarly, KNN provides an intuitive estimate of posterior class probabilities:
+\begin{equation}
+  \hat{\mathbb{P}}(Y = c \mid \mathbf{x}_q) = \frac{1}{k} \sum_{i \in N_k(\mathbf{x}_q)} \mathbb{1}(y_i = c) = \frac{V(c \mid \mathbf{x}_q)}{k}.
+\end{equation}
+
+\subsection{Distance Metrics in Metric Spaces}
+A rigorous distance function $d(\mathbf{x}, \mathbf{z})$ maps pairs of vectors in $\RR^m$ to non-negative real numbers, satisfying the four formal metric axioms:
+\begin{enumerate}
+  \item \textbf{Non-negativity:} $d(\mathbf{x}, \mathbf{z}) \geq 0$.
+  \item \textbf{Identity of Indiscernibles:} $d(\mathbf{x}, \mathbf{z}) = 0 \iff \mathbf{x} = \mathbf{z}$.
+  \item \textbf{Symmetry:} $d(\mathbf{x}, \mathbf{z}) = d(\mathbf{z}, \mathbf{x})$.
+  \item \textbf{Triangle Inequality:} $d(\mathbf{x}, \mathbf{z}) \leq d(\mathbf{x}, \mathbf{u}) + d(\mathbf{u}, \mathbf{z})$ for all $\mathbf{u}$.
+\end{enumerate}
+
+\subsubsection{Euclidean Distance \texorpdfstring{($L_2$ Norm)}{(L2 Norm)}}
+The Euclidean metric measures the standard straight-line geometric distance between two points in Cartesian space:
+\begin{equation}
+  \boxed{d_E(\mathbf{x}, \mathbf{z}) = \norm{\mathbf{x} - \mathbf{z}}_2 = \sqrt{\sum_{j=1}^m (x_j - z_j)^2}.}
+\end{equation}
+For example, given points $A = (2, 3)$ and $B = (5, 7)$ in $\RR^2$:
+\begin{equation*}
+  d_E(A, B) = \sqrt{(5 - 2)^2 + (7 - 3)^2} = \sqrt{3^2 + 4^2} = \sqrt{25} = 5.
+\end{equation*}
+
+\subsubsection{Manhattan Distance \texorpdfstring{($L_1$ Norm / City Block)}{(L1 Norm / City Block)}}
+Manhattan distance measures the sum of absolute coordinate differences, representing grid-constrained travel:
+\begin{equation}
+  \boxed{d_M(\mathbf{x}, \mathbf{z}) = \norm{\mathbf{x} - \mathbf{z}}_1 = \sum_{j=1}^m |x_j - z_j|.}
+\end{equation}
+For the same points $A$ and $B$:
+\begin{equation*}
+  d_M(A, B) = |5 - 2| + |7 - 3| = 3 + 4 = 7.
+\end{equation*}
+
+\subsubsection{Minkowski Distance \texorpdfstring{($L_p$ Metric)}{(Lp Metric)}}
+The Minkowski metric is a generalized parametric distance family parameterized by $p \geq 1$:
+\begin{equation}
+  \boxed{d_p(\mathbf{x}, \mathbf{z}) = \norm{\mathbf{x} - \mathbf{z}}_p = \left( \sum_{j=1}^m |x_j - z_j|^p \right)^{1/p}, \quad p \geq 1.}
+\end{equation}
+Special cases of Minkowski distance include:
+\begin{itemize}
+  \item $p = 1$: Manhattan distance ($L_1$).
+  \item $p = 2$: Euclidean distance ($L_2$).
+  \item $p \to \infty$: Chebyshev distance ($L_\infty$), defined as the maximum single-coordinate difference:
+  \begin{equation}
+    d_\infty(\mathbf{x}, \mathbf{z}) = \lim_{p \to \infty} \norm{\mathbf{x} - \mathbf{z}}_p = \max_{j \in \{1, \dots, m\}} |x_j - z_j|.
+  \end{equation}
+\end{itemize}
+
+\subsubsection{Hamming Distance}
+For discrete or binary sequences $\mathbf{x}, \mathbf{z} \in \{0, 1\}^m$, Hamming distance counts the number of positions at which corresponding symbols disagree:
+\begin{equation}
+  \boxed{d_H(\mathbf{x}, \mathbf{z}) = \sum_{j=1}^m \mathbb{1}(x_j \neq z_j).}
+\end{equation}
+For example, for two binary strings $\mathbf{x} = 10110$ and $\mathbf{z} = 10011$:
+\begin{equation*}
+  d_H(10110, 10011) = 0 + 0 + 1 + 0 + 1 = 2 \quad (\text{mismatches at positions 3 and 5}).
+\end{equation*}
+
+\subsubsection{Metric Selection Guidelines}
+\begin{itemize}
+  \item \textbf{Euclidean ($L_2$):} Best default for continuous, standardized numerical features where rotational invariance is desirable.
+  \item \textbf{Manhattan ($L_1$):} Preferred when features have distinct independent physical meanings (e.g., axes are not rotatable) or when data contains moderate outliers (as absolute deviations are less sensitive to extremes than squared deviations).
+  \item \textbf{Hamming:} Ideal for categorical, binary, or one-hot encoded string sequences.
+\end{itemize}
+
+\subsection{Computational Complexity Analysis}
+For brute-force KNN:
+\begin{itemize}
+  \item \textbf{Time Complexity for One Query:} Computing distances between query $\mathbf{x}_q$ and all $n$ training instances requires $O(nm)$ floating-point operations. Identifying the $k$ smallest values using a max-heap of size $k$ takes $O(n \log k)$ operations, or $O(n)$ using quickselect (introselect). Thus, total query time is $O(nm + n \log k)$.
+  \item \textbf{Space Complexity:} The algorithm must maintain the full training set in memory, demanding $O(nm)$ space.
+\end{itemize}
+This linear scaling in $n$ at inference time makes naive brute-force KNN prohibitive for massive real-time datasets.
+
+
+% ==============================================================================
+\section{Algorithm \& Practical Implementation}
+% ==============================================================================
+
+\subsection{Step-by-Step Classification with Worked Numerical Example}
+To ground the mechanics of KNN in a concrete setting, consider predicting whether a student passes or fails an exam based on two features: $x_1$ (\textbf{Study hours}) and $x_2$ (\textbf{Attendance percentage}).
+
+\begin{worked}[title={Step-by-Step Hand Prediction for $k=3$}]
+Suppose our training set consists of $n=6$ labelled student records:
+\begin{center}
+\begin{tabular}{cccc}
+\toprule
+\textbf{Point} & \textbf{Study Hours ($x_1$)} & \textbf{Attendance \% ($x_2$)} & \textbf{Label ($y$)} \\
+\midrule
+A & 1 & 30 & Fail \\
+B & 2 & 35 & Fail \\
+C & 3 & 50 & Pass \\
+D & 4 & 60 & Pass \\
+E & 5 & 65 & Pass \\
+F & 6 & 80 & Pass \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Task:} Predict the class of an unlabelled query student $\mathbf{x}_q = (3.5, 55)$ using $k=3$ and Euclidean distance:
+\begin{equation*}
+  d(\mathbf{x}_q, \mathbf{x}_i) = \sqrt{(x_{i,1} - 3.5)^2 + (x_{i,2} - 55)^2}.
+\end{equation*}
+
+\textbf{Distance Calculations:}
+\begin{align*}
+  d(A) &= \sqrt{(1 - 3.5)^2 + (30 - 55)^2} = \sqrt{6.25 + 625} = \sqrt{631.25} \approx 25.125 \\
+  d(B) &= \sqrt{(2 - 3.5)^2 + (35 - 55)^2} = \sqrt{2.25 + 400} = \sqrt{402.25} \approx 20.106 \\
+  d(C) &= \sqrt{(3 - 3.5)^2 + (50 - 55)^2} = \sqrt{0.25 + 25} = \sqrt{25.25} \approx \mathbf{5.025} \\
+  d(D) &= \sqrt{(4 - 3.5)^2 + (60 - 55)^2} = \sqrt{0.25 + 25} = \sqrt{25.25} \approx \mathbf{5.025} \\
+  d(E) &= \sqrt{(5 - 3.5)^2 + (65 - 55)^2} = \sqrt{2.25 + 100} = \sqrt{102.25} \approx \mathbf{10.112} \\
+  d(F) &= \sqrt{(6 - 3.5)^2 + (80 - 55)^2} = \sqrt{6.25 + 625} = \sqrt{631.25} \approx 25.125
+\end{align*}
+
+\textbf{Neighbor Extraction and Voting:}
+The three smallest distances are:
+\begin{equation*}
+  N_3(\mathbf{x}_q) = \{C \, (5.025), \; D \, (5.025), \; E \, (10.112)\}.
+\end{equation*}
+All three nearest neighbors have the label \texttt{Pass}. Therefore, the majority-vote prediction is:
+\begin{equation*}
+  \boxed{\hat{y}_q = \texttt{Pass}.}
+\end{equation*}
+\end{worked}
+
+\subsection{Distance-Weighted Voting}
+In standard uniform voting, every neighbor in $N_k(\mathbf{x}_q)$ casts an identical unit vote, regardless of whether its distance is $0.001$ or $10.0$. In \textbf{distance-weighted KNN}, neighbors closer to the query point exert proportionally greater influence:
+\begin{equation}
+  \boxed{S(c \mid \mathbf{x}_q) = \sum_{i \in N_k(\mathbf{x}_q)} w_i \cdot \mathbb{1}(y_i = c), \qquad \text{where } w_i = \frac{1}{d(\mathbf{x}_q, \mathbf{x}_i) + \varepsilon},}
+\end{equation}
+and $\varepsilon > 0$ is a minute smoothing parameter to prevent division by zero when a query point coincides exactly with a training sample.
+
+\begin{worked}[title={Uniform vs.\ Weighted Voting Comparison}]
+Suppose $k=3$, and the extracted neighbors are:
+\begin{center}
+\begin{tabular}{ccc}
+\toprule
+\textbf{Neighbor} & \textbf{Class} & \textbf{Distance $d$} \\
+\midrule
+A & Red & 1 \\
+B & Blue & 2 \\
+C & Blue & 3 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+  \item \textbf{Uniform Voting:} Blue receives 2 votes ($B$ and $C$), while Red receives 1 vote ($A$). \textbf{Prediction: Blue}.
+  \item \textbf{Distance-Weighted Voting (using $w_i = 1/d_i$):}
+  \begin{align*}
+    S(\text{Red}) &= \frac{1}{1} = 1.000, \\
+    S(\text{Blue}) &= \frac{1}{2} + \frac{1}{3} = 0.500 + 0.333 = 0.833.
+  \end{align*}
+  Because $S(\text{Red}) > S(\text{Blue})$, \textbf{Prediction: Red}.
+\end{itemize}
+Distance weighting allows a single highly confident, tightly proximal neighbor to overrule multiple distant majority neighbors.
+\end{worked}
+
+\subsection{Accelerating Search: KD-Trees and Ball Trees}
+To overcome the $O(nm)$ latency of brute-force search, specialized spatial tree data structures partition the feature space:
+\begin{enumerate}
+  \item \textbf{KD-Tree (K-Dimensional Tree):} A KD-tree recursively partitions space using axis-aligned hyperplanes alternating across dimensions. When querying, entire subtrees can be pruned if the distance from the query to the bounding box exceeds the distance to the current $k$-th nearest neighbor. In low dimensions ($m < 20$), query time drops to approximately $O(m \log n)$. However, as $m$ increases, tree pruning degrades, forcing almost every leaf to be inspected and reverting to brute-force performance.
+  \item \textbf{Ball Tree:} Instead of axis-aligned splits, Ball Trees partition data points into nested hyper-spherical bounding volumes (balls). This geometric formulation is effective for higher-dimensional spaces and non-Euclidean metrics where KD-tree coordinate splitting fails.
+\end{enumerate}
+
+\subsection{Python Implementation with Scikit-Learn Pipeline}
+Below is a complete, production-grade Python script demonstrating KNN hyperparameter optimization with leakage-safe pipeline scaling:
+
+\begin{lstlisting}
+import numpy as np
+from sklearn.model_selection import train_test_split, GridSearchCV
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.metrics import classification_report
+
+# 1. Stratified split to preserve class distributions
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.20, stratify=y, random_state=42
+)
+
+# 2. Encapsulate preprocessing and estimator inside a Pipeline
+# This prevents data leakage during cross-validation
+pipeline = Pipeline([
+    ("scaler", StandardScaler()),
+    ("knn", KNeighborsClassifier())
+])
+
+# 3. Define candidate hyperparameter search grid
+param_grid = {
+    "knn__n_neighbors": [3, 5, 7, 9, 11, 15],
+    "knn__weights": ["uniform", "distance"],
+    "knn__metric": ["euclidean", "manhattan"]
+}
+
+# 4. Perform 5-fold cross-validation grid search
+grid_search = GridSearchCV(
+    estimator=pipeline,
+    param_grid=param_grid,
+    cv=5,
+    scoring="f1_macro",
+    n_jobs=-1
+)
+
+# 5. Fit model strictly on training data
+grid_search.fit(X_train, y_train)
+
+print(f"Optimal Hyperparameters: {grid_search.best_params_}")
+print(f"Best Cross-Validation Score (Macro F1): {grid_search.best_score_:.4f}")
+
+# 6. Final evaluation on held-out test set
+test_score = grid_search.score(X_test, y_test)
+y_pred = grid_search.predict(X_test)
+print(f"Held-out Test Score (Macro F1): {test_score:.4f}\n")
+print(classification_report(y_test, y_pred))
+\end{lstlisting}
+
+
+% ==============================================================================
+\section{Practical Considerations, Scaling \& Tuning}
+% ==============================================================================
+
+\subsection{Feature Scaling \& Preventing Data Leakage}
+Because KNN calculates distances directly across feature coordinates, features with large numerical ranges (e.g., annual income in tens of thousands) will completely dwarf features with smaller ranges (e.g., age in tens or binary flags), regardless of their true statistical relevance.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.78\linewidth]{feature_scaling.png}
+  \caption{Impact of feature scaling. When features possess disparate ranges, unscaled distance metrics distort metric neighborhoods, biasing predictions toward variables with larger variances.}
+  \label{fig:scaling}
+\end{figure}
+
+Two primary scaling transformations are widely used:
+\begin{enumerate}
+  \item \textbf{Z-Score Standardization:} Centering around mean zero and scaling to unit variance:
+  \begin{equation}
+    \boxed{z_{ij} = \frac{x_{ij} - \mu_j}{\sigma_j},}
+  \end{equation}
+  where $\mu_j$ and $\sigma_j$ are the sample mean and standard deviation of feature $j$. For example, transforming the sample $[10, 20, 30, 40, 50]$ ($\mu = 30$, $\sigma = \sqrt{200} \approx 14.142$) yields standardized values $[-1.414, -0.707, 0.0, 0.707, 1.414]$.
+  \item \textbf{Min--Max Normalization:} Compressing feature coordinates into bounded intervals, usually $[0, 1]$:
+  \begin{equation}
+    \boxed{x_{ij}' = \frac{x_{ij} - \min(x_{\cdot j})}{\max(x_{\cdot j}) - \min(x_{\cdot j})}.}
+  \end{equation}
+  The same values mapped to $[0, 1]$ become $[0.0, 0.25, 0.50, 0.75, 1.00]$.
+\end{enumerate}
+
+\begin{warningbox}[title={Data Leakage Alert: Fit Scalers on Train Fold Only}]
+Never fit a scaling transformer on the entire dataset prior to partitioning into training and test/validation folds. Doing so contaminates the training phase with global distribution statistics from the validation/test sets, resulting in overly optimistic evaluation scores. Always compute $\mu$ and $\sigma$ strictly from the training split and apply those saved parameters to transform test data.
+\end{warningbox}
+
+\subsection{Understanding and Tuning the Neighbor Count \texorpdfstring{$k$}{k}}
+The neighbor count $k$ is the central hyperparameter governing KNN's position along the **bias--variance spectrum**:
+
+\begin{center}
+\begin{tabularx}{0.92\textwidth}{>{\bfseries}l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+Property & Small $k$ (e.g., $k=1$) & Large $k$ (e.g., $k \to n$) \\
+\midrule
+Model Bias & Low (adapts to fine local nuances) & High (oversmoothes regional differences) \\
+Model Variance & High (highly sensitive to sample fluctuations) & Low (stable, robust averaging) \\
+Noise Sensitivity & Extreme; single outlier flips prediction & Minimal; outliers are averaged away \\
+Decision Boundary & Highly complex, intricate, island-prone & Smooth, flat, approaches global prior \\
+Dominant Risk & Overfitting & Underfitting \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{intuition}[title={Choosing $k$ in Practice}]
+For binary classification, choosing an \textbf{odd} value for $k$ (such as $k \in \{3, 5, 7, \dots\}$) prevents tied voting tallies. However, in multiclass settings ($C \geq 3$), ties can still occur regardless of whether $k$ is odd. The optimal $k$ should always be identified empirically via cross-validation.
+\end{intuition}
+
+\subsection{Cross-Validation \& Hyperparameter Search}
+To distinguish between the KNN neighbor count $k$ and the number of cross-validation folds, we denote validation folds as $F$ (e.g., $F=5$ or $F=10$).
+\begin{enumerate}
+  \item \textbf{$F$-Fold Cross-Validation:} The training partition is divided into $F$ equal-sized subsets. The model is trained on $F-1$ folds and scored on the held-out validation fold. The process repeats $F$ times such that every observation serves as validation data exactly once.
+  \item \textbf{Grid Search vs.\ Randomized Search:} When exploring hyperparameters (e.g., $k \in [3, 5, 7, 9, 11]$, weights $\in [\text{uniform}, \text{distance}]$, metric $\in [\text{euclidean}, \text{manhattan}]$), an exhaustive grid search fits $5 \times 2 \times 2 = 20$ configurations. With 5-fold cross-validation, this requires $20 \times 5 = 100$ individual fitting and validation passes. When the hyperparameter space is wide, randomized search samples a fixed budget of random combinations to achieve near-optimal results at lower computational cost.
+\end{enumerate}
+
+\subsection{Evaluation Metrics and Class Imbalance}
+In classification, raw accuracy is frequently deceptive. For binary tasks, performance is dissected via the \textbf{Confusion Matrix}:
+\begin{itemize}
+  \item \textbf{True Positive (TP):} Positive instance correctly predicted as positive.
+  \item \textbf{True Negative (TN):} Negative instance correctly predicted as negative.
+  \item \textbf{False Positive (FP):} Negative instance incorrectly predicted as positive (Type I error).
+  \item \textbf{False Negative (FN):} Positive instance incorrectly predicted as negative (Type II error).
+\end{itemize}
+
+Given an evaluation set of 200 samples with $\text{TP}=80$, $\text{TN}=90$, $\text{FP}=10$, and $\text{FN}=20$:
+\begin{equation}
+  \text{Accuracy} = \frac{\text{TP} + \text{TN}}{\text{TP} + \text{TN} + \text{FP} + \text{FN}} = \frac{80 + 90}{200} = 0.85 \quad (85\%),
+\end{equation}
+\begin{equation}
+  \text{Precision} = \frac{\text{TP}}{\text{TP} + \text{FP}} = \frac{80}{80 + 10} = \frac{80}{90} \approx 0.8889 \quad (88.89\%),
+\end{equation}
+\begin{equation}
+  \text{Recall (Sensitivity)} = \frac{\text{TP}}{\text{TP} + \text{FN}} = \frac{80}{80 + 20} = \frac{80}{100} = 0.8000 \quad (80.00\%),
+\end{equation}
+\begin{equation}
+  F_1\text{-score} = 2 \cdot \frac{\text{Precision} \cdot \text{Recall}}{\text{Precision} + \text{Recall}} = 2 \cdot \frac{0.8889 \cdot 0.8000}{0.8889 + 0.8000} \approx 0.8421.
+\end{equation}
+
+\subsubsection{The Class Imbalance Problem}
+Suppose a diagnostic test dataset contains 990 healthy samples and 10 disease samples. A naive trivial classifier predicting \texttt{healthy} unconditionally achieves $99\%$ accuracy, yet fails to detect a single sick patient ($\text{Recall} = 0$). Under severe class skew:
+\begin{itemize}
+  \item Prefer \textbf{Macro $F_1$} (unweighted average of class scores) or target-class recall over overall accuracy.
+  \item Apply distance-weighted voting or class-prior adjustments to prevent majority classes from crowding out rare minority classes in large neighborhoods.
+\end{itemize}
+
+\subsection{The Curse of Dimensionality}
+As the feature dimensionality $m$ increases, the geometric volume of the space expands exponentially ($V \propto r^m$), causing data points to become extremely sparse.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.82\linewidth]{curse_of_dimensionality.png}
+  \caption{The curse of dimensionality: as the feature dimensionality grows, instances disperse toward the outer shells of the hypersphere, leaving feature space largely vacant and eroding metric discrimination.}
+  \label{fig:curse}
+\end{figure}
+
+This geometric dispersion creates the \textbf{distance concentration phenomenon}:
+\begin{equation}
+  \lim_{m \to \infty} \frac{d_{\max}(\mathbf{x}_q) - d_{\min}(\mathbf{x}_q)}{d_{\min}(\mathbf{x}_q)} \to 0.
+\end{equation}
+In high-dimensional spaces, the distance to the nearest neighbor approaches the distance to the farthest neighbor. As a result, distance metrics lose their discriminatory power, and nearest-neighbor sets become noisy and uninformative.
+
+\subsubsection{Mitigation Strategies}
+\begin{itemize}
+  \item \textbf{Feature Selection:} Discard noisy, redundant, or irrelevant features via mutual information or tree-based feature importances.
+  \item \textbf{Dimensionality Reduction:} Project features onto lower-dimensional manifolds using Principal Component Analysis (PCA) or t-SNE/UMAP for visualization.
+  \item \textbf{Feature Scaling:} Standardize all retained features inside the cross-validation pipeline.
+\end{itemize}
+
+\subsection{Strengths, Limitations \& Production Checklist}
+\begin{center}
+\begin{tabularx}{0.96\textwidth}{>{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Strengths} & \textbf{Limitations} \\
+\midrule
+$\bullet$ Intuitive, transparent, and easy to interpret. & $\bullet$ Inference is computationally expensive ($O(nm)$ per query). \\
+$\bullet$ Zero training time; immediate online adaptation. & $\bullet$ Massive memory footprint (stores full dataset). \\
+$\bullet$ Non-parametric; models complex non-linear frontiers. & $\bullet$ Highly sensitive to feature scales and redundant features. \\
+$\bullet$ Naturally supports multiclass classification. & $\bullet$ Degrades severely in high-dimensional spaces ($m \gg 20$). \\
+$\bullet$ Serves as an excellent baseline benchmark. & $\bullet$ Performance drops with severe class imbalance. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsubsection{Practical 10-Point Deployment Checklist}
+\begin{enumerate}
+  \item Clean missing values and audit dataset quality.
+  \item Encode categorical predictors appropriately (e.g., target encoding or Hamming metric).
+  \item Split data into train and test partitions before fitting any preprocessors.
+  \item Scale all continuous numerical features using \texttt{StandardScaler} or \texttt{MinMaxScaler}.
+  \item Select distance metrics matching domain geometry (Euclidean, Manhattan, or Hamming).
+  \item Optimize hyperparameter $k$ and voting weights via stratified $F$-fold cross-validation.
+  \item Evaluate performance using metrics aligned with operational risk (Recall, Precision, $F_1$).
+  \item Verify generalization performance once on a completely held-out test set.
+  \item Apply dimensionality reduction (e.g., PCA) if $m > 20$ to alleviate the curse of dimensionality.
+  \item Benchmark real-time query latency and memory consumption before deploying to production.
+\end{enumerate}
+
+
+% ==============================================================================
+\section{Revision Sheet \& Self-Test}
+% ==============================================================================
+
+\subsection{The Essential Formulas}
+\begin{align*}
+  \text{Euclidean Distance:}\quad& d_E(\mathbf{x}, \mathbf{z}) = \sqrt{\sum_{j=1}^m (x_j - z_j)^2} \\
+  \text{Manhattan Distance:}\quad& d_M(\mathbf{x}, \mathbf{z}) = \sum_{j=1}^m |x_j - z_j| \\
+  \text{Minkowski Distance:}\quad& d_p(\mathbf{x}, \mathbf{z}) = \left(\sum_{j=1}^m |x_j - z_j|^p\right)^{1/p} \\
+  \text{Majority-Vote Rule:}\quad& \hat{y}_q = \argmax_{c} \sum_{i \in N_k(\mathbf{x}_q)} \mathbb{1}(y_i = c) \\
+  \text{Distance-Weighted Vote:}\quad& S(c \mid \mathbf{x}_q) = \sum_{i \in N_k(\mathbf{x}_q)} \frac{1}{d(\mathbf{x}_q, \mathbf{x}_i) + \varepsilon} \mathbb{1}(y_i = c) \\
+  \text{Z-Score Standardization:}\quad& z = \frac{x - \mu}{\sigma} \\
+  \text{Min--Max Normalization:}\quad& x' = \frac{x - x_{\min}}{x_{\max} - x_{\min}} \\
+  \text{Accuracy / Precision / Recall:}\quad& \text{Acc} = \frac{\text{TP}+\text{TN}}{N}, \quad \text{Prec} = \frac{\text{TP}}{\text{TP}+\text{FP}}, \quad \text{Rec} = \frac{\text{TP}}{\text{TP}+\text{FN}} \\
+  F_1\text{-Score:}\quad& F_1 = 2 \cdot \frac{\text{Precision} \cdot \text{Recall}}{\text{Precision} + \text{Recall}} = \frac{2\text{TP}}{2\text{TP} + \text{FP} + \text{FN}}
+\end{align*}
+
+\subsection{Conceptual Summary}
+\begin{itemize}
+  \item \textbf{Core Philosophy:} KNN is an instance-based lazy learner that predicts target classes via metric locality, assuming nearby samples share labels.
+  \item \textbf{Distance Sensitivity:} Distance metrics are deeply vulnerable to arbitrary scale variations; standardized feature preprocessing is non-negotiable.
+  \item \textbf{Bias--Variance Trade-off:} Small $k$ leads to low bias but high variance (overfitting); large $k$ leads to low variance but high bias (underfitting).
+  \item \textbf{Curse of Dimensionality:} High-dimensional spaces become vacant, eroding distance contrast; dimensionality reduction is critical for $m \gg 20$.
+  \item \textbf{Leakage Prevention:} Always compute preprocessing statistics strictly on training folds inside pipeline cross-validation.
+\end{itemize}
+
+\subsection{Worked Revision Examples}
+
+\begin{worked}[title={Example 1: Euclidean and Manhattan Distance Calculation}]
+Given points $A = (1, 2)$ and $B = (4, 6)$ in $\RR^2$:
+\begin{align*}
+  d_E(A, B) &= \sqrt{(4 - 1)^2 + (6 - 2)^2} = \sqrt{3^2 + 4^2} = \sqrt{9 + 16} = 5, \\
+  d_M(A, B) &= |4 - 1| + |6 - 2| = 3 + 4 = 7.
+\end{align*}
+\end{worked}
+
+\begin{worked}[title={Example 2: Majority Vote with Multiple Classes}]
+If $k=3$ nearest neighbors return classes $\{\text{Cat}, \text{Dog}, \text{Cat}\}$, the vote totals are:
+\begin{equation*}
+  V(\text{Cat}) = 2, \qquad V(\text{Dog}) = 1.
+\end{equation*}
+Because $V(\text{Cat}) > V(\text{Dog})$, the algorithm predicts $\hat{y} = \text{Cat}$.
+\end{worked}
+
+\begin{worked}[title={Example 3: Precision, Recall, and $F_1$ Computation}]
+Given a diagnostic validation evaluation with $\text{TP}=45$, $\text{FP}=5$, and $\text{FN}=15$:
+\begin{align*}
+  \text{Precision} &= \frac{\text{TP}}{\text{TP} + \text{FP}} = \frac{45}{45 + 5} = \frac{45}{50} = 0.90 \quad (90\%), \\
+  \text{Recall} &= \frac{\text{TP}}{\text{TP} + \text{FN}} = \frac{45}{45 + 15} = \frac{45}{60} = 0.75 \quad (75\%), \\
+  F_1 &= 2 \cdot \frac{0.90 \cdot 0.75}{0.90 + 0.75} = \frac{1.35}{1.65} \approx 0.8182 \quad (81.82\%).
+\end{align*}
+\end{worked}
+
+\subsection{Self-Test Questions}
+\begin{enumerate}
+  \item What is the operational difference between classification and regression tasks?
+  \item Why is KNN characterized as a ``lazy learner'' or ``instance-based learner''?
+  \item Calculate the Euclidean distance and Manhattan distance between points $(2, 1)$ and $(5, 5)$.
+  \item What is the theoretical and practical risk of setting hyperparameter $k=1$?
+  \item Why does selecting a very large $k$ (e.g., $k \to n$) cause underfitting?
+  \item Why must continuous numerical features be scaled before running KNN?
+  \item Contrast precision against recall using an intuitive, real-world example.
+  \item Why is overall accuracy a dangerously misleading metric under severe class imbalance?
+  \item Clarify the conceptual distinction between KNN neighbor count $k$ and cross-validation fold count $F$.
+  \item Why must feature scaling be encapsulated inside a cross-validation pipeline?
+  \item How does distance-weighted voting alter the standard majority-vote decision rule?
+  \item Describe the curse of dimensionality and how it affects Euclidean distance calculations.
+  \item Under what specific dataset conditions might brute-force search outperform KD-Trees?
+\end{enumerate}
+
+\subsection{Short Answers Key}
+\begin{enumerate}
+  \item Classification predicts discrete categorical class labels; regression predicts continuous numerical outcomes.
+  \item KNN bypasses an explicit upfront training phase, storing raw samples and deferring all distance calculations and neighborhood searches until query time.
+  \item Euclidean distance: $\sqrt{(5-2)^2 + (5-1)^2} = \sqrt{9+16} = 5$. Manhattan distance: $|5-2| + |5-1| = 3 + 4 = 7$.
+  \item $k=1$ yields zero training error but creates an overly complex, jagged decision surface with high variance, making it hypersensitive to noise and individual outliers.
+  \item A very large $k$ dilutes local boundaries by averaging over distant regions, effectively predicting the majority class everywhere.
+  \item Unscaled features with larger numerical magnitudes dominate distance metrics, rendering smaller-scale features statistically invisible.
+  \item Precision measures the fraction of predicted positives that are truly positive (purity); recall measures the fraction of actual positives correctly identified (completeness).
+  \item In imbalanced settings, a trivial model that always predicts the majority class achieves high accuracy while failing completely on the minority class of interest.
+  \item $k$ designates the number of spatial neighbors voting on a query; $F$ designates the number of partitions used for cross-validation splits.
+  \item Fitting scalers inside each fold prevents test/validation statistical parameters from contaminating the training process (averting data leakage).
+  \item Distance weighting assigns higher voting weights ($w_i \approx 1/d_i$) to proximal neighbors, enabling confident close neighbors to overrule distant majorities.
+  \item As dimensionality increases, geometric volume grows exponentially and data points disperse, causing the distance ratio between nearest and farthest neighbors to approach unity.
+  \item When the number of features $m$ is large ($m > 20$) or the dataset is very small, tree pruning fails and the overhead of tree traversal exceeds naive brute-force linear scanning.
+\end{enumerate}
+
+\begin{keyidea}[title={Final Mental Model}]
+K-Nearest Neighbors is founded on the most intuitive principle in statistical learning: similarity implies shared identity. By eliminating explicit parametric abstractions and evaluating local neighborhoods directly, KNN offers immense non-parametric flexibility—provided feature scales are normalized, hyperparameter $k$ balances the bias--variance trade-off, and the curse of dimensionality is mitigated.
+\end{keyidea}
+
+\end{document}
