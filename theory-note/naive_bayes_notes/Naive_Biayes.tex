@@ -1,0 +1,441 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{float}
+\usepackage{microtype}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\graphicspath{{images/}}
+\definecolor{navy}{HTML}{17365D}
+\definecolor{pale}{HTML}{EAF2F8}
+\definecolor{greenbox}{HTML}{EAF6EF}
+\newtcolorbox{keybox}{colback=pale,colframe=navy,boxrule=.6pt,arc=2mm}
+\newtcolorbox{examplebox}{colback=greenbox,colframe=green!45!black,boxrule=.6pt,arc=2mm}
+\title{\Huge Naive Bayes\\[4pt]\Large Beginner-to-Foundation Revision Notes}
+\author{Machine Learning Study Notes}
+\date{\today}
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+\section{What is Naive Bayes?}
+Naive Bayes is a family of supervised learning classification algorithms based on Bayes' theorem. It estimates the probability of each possible class given an observation, then predicts the class with the highest posterior probability.
+
+Typical applications include spam detection, sentiment analysis, document categorization, and some medical or risk-classification tasks.
+
+\begin{keybox}
+\textbf{Core idea:} calculate how compatible the observed features are with each class, combine that information with the class prior, and choose the class with the largest score.
+\end{keybox}
+
+\section{Probability foundations}
+\subsection{Conditional probability}
+The probability of event $A$ given that event $B$ has occurred is
+\[
+P(A\mid B)=\frac{P(A\cap B)}{P(B)},\qquad P(B)>0.
+\]
+The vertical bar means ``given''. The order matters: $P(A\mid B)$ is generally not equal to $P(B\mid A)$.
+
+\subsection{Bayes' theorem}
+From the definition of conditional probability,
+\[
+P(A\cap B)=P(A\mid B)P(B)
+\]
+and
+\[
+P(A\cap B)=P(B\mid A)P(A).
+\]
+Equating the right-hand sides and dividing by $P(B)$ gives
+\[
+\boxed{P(A\mid B)=\frac{P(B\mid A)P(A)}{P(B)}}.
+\]
+
+\subsection{The four terms}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Prior} $P(A)$: probability of the hypothesis before observing the evidence.
+\item \textbf{Likelihood} $P(B\mid A)$: probability of the evidence under the hypothesis.
+\item \textbf{Evidence} $P(B)$: overall probability of the observed evidence.
+\item \textbf{Posterior} $P(A\mid B)$: updated probability of the hypothesis after observing the evidence.
+\end{itemize}
+
+\begin{examplebox}
+Suppose 40\% of emails are spam, 75\% of spam emails contain ``free'', and 28\% of all emails contain ``free''. Then
+\[
+P(S)=0.4,\quad P(F\mid S)=0.75,\quad P(F)=0.28.
+\]
+Therefore
+\[
+P(S\mid F)=\frac{0.75(0.4)}{0.28}=0.7143.
+\]
+The posterior probability is approximately 71.43\%.
+\end{examplebox}
+
+\section{The Naive conditional-independence assumption}
+Let an observation have features $X=(x_1,x_2,\ldots,x_d)$ and class $C_k$. Naive Bayes assumes that features are conditionally independent given the class:
+\[
+P(x_1,\ldots,x_d\mid C_k)
+=\prod_{j=1}^{d}P(x_j\mid C_k).
+\]
+This is a simplifying modeling assumption. It does \emph{not} claim that features are truly independent in the real world. For example, ``free'' and ``prize'' may co-occur often, even within spam emails.
+
+\begin{examplebox}
+Suppose in spam emails, $P(\text{free}\mid S)=0.6$ and $P(\text{prize}\mid S)=0.5$. Even if ``free'' and ``prize'' actually appear together in $45\%$ of spam emails ($P(\text{free},\text{prize}\mid S)=0.45$), Naive Bayes approximates the joint likelihood as
+\[
+P(\text{free},\text{prize}\mid S)\approx 0.6 \times 0.5 = 0.30.
+\]
+This factorization avoids estimating every possible feature combination, which becomes intractable when $d$ is large.
+\end{examplebox}
+
+\section{The Naive Bayes classification rule}
+Bayes' theorem gives
+\[
+P(C_k\mid X)=\frac{P(X\mid C_k)P(C_k)}{P(X)}.
+\]
+Applying conditional independence,
+\[
+P(C_k\mid X)=
+\frac{P(C_k)\prod_{j=1}^{d}P(x_j\mid C_k)}{P(X)}.
+\]
+For a fixed observation $X$, the evidence $P(X)$ is identical for every candidate class. It can therefore be omitted when ranking classes:
+\[
+\boxed{\hat C=\arg\max_{C_k}
+P(C_k)\prod_{j=1}^{d}P(x_j\mid C_k)}.
+\]
+Here, $\arg\max$ means ``the class that gives the largest value''.
+
+\begin{examplebox}
+Suppose an email contains the words \emph{free} and \emph{money}. The estimates are:
+\[
+P(S)=0.4,\quad P(N)=0.6
+\]
+\[
+P(F\mid S)=0.8,\quad P(M\mid S)=0.7
+\]
+\[
+P(F\mid N)=0.1,\quad P(M\mid N)=0.2.
+\]
+The unnormalized scores are
+\[
+Score(S)=0.4(0.8)(0.7)=0.224,
+\]
+\[
+Score(N)=0.6(0.1)(0.2)=0.012.
+\]
+Since $0.224>0.012$, predict spam. If normalized:
+\[
+P(S\mid X)=\frac{0.224}{0.224+0.012}\approx0.9492.
+\]
+So the model's posterior estimate is approximately 94.92\% for spam.
+\end{examplebox}
+
+\section{The three common variants}
+The variants differ mainly in the probability distribution assumed for each feature.
+
+\subsection{Gaussian Naive Bayes}
+Use Gaussian Naive Bayes for continuous-valued features when a normal distribution is a reasonable within-class approximation. For each feature and class, estimate a mean $\mu_k$ and variance $\sigma_k^2$.
+
+The Gaussian probability density is
+\[
+p(x\mid C_k)=\frac{1}{\sqrt{2\pi\sigma_k^2}}
+\exp\left(-\frac{(x-\mu_k)^2}{2\sigma_k^2}\right).
+\]
+Strictly, this is a probability density, not the probability of one exact continuous value.
+
+\begin{examplebox}
+Suppose study hours for two classes are modeled as:
+\[
+Hours\mid Fail\sim\mathcal N(3,1^2),\qquad
+Hours\mid Pass\sim\mathcal N(7,1^2).
+\]
+For a student with 6 study hours, the densities are
+\[
+p(6\mid Pass)=\frac{1}{\sqrt{2\pi}}e^{-1/2}\approx0.2420,
+\]
+\[
+p(6\mid Fail)=\frac{1}{\sqrt{2\pi}}e^{-4.5}\approx0.00443.
+\]
+The observation is much more compatible with the Pass class. The final decision must also include the class priors and any other features.
+\end{examplebox}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.82\linewidth]{gaussian_likelihoods.png}
+\caption{Illustrative class-conditional Gaussian densities.}
+\end{figure}
+
+\subsection{Multinomial Naive Bayes}
+Use Multinomial Naive Bayes for nonnegative count features, especially word counts in document classification. A document can be represented by a count vector $X=(x_1,\ldots,x_V)$.
+
+The conditional word probability estimate without smoothing is
+\[
+P(w_j\mid C_k)=
+\frac{Count(w_j,C_k)}{\sum_{i=1}^{V}Count(w_i,C_k)}.
+\]
+The class score for a document is proportional to
+\[
+P(C_k)\prod_{j=1}^{V}P(w_j\mid C_k)^{x_j}.
+\]
+The exponent $x_j$ means that a word appearing several times contributes repeatedly.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.88\linewidth]{bag_of_words.png}
+\caption{Example document-term matrix. Each cell stores a word count.}
+\end{figure}
+
+\begin{examplebox}
+Vocabulary: \{free, money, meeting\}. Suppose spam counts are $(6,3,1)$ and non-spam counts are $(1,1,8)$. Their total token counts are both 10. Thus
+\[
+P(free\mid S)=0.6,\quad P(money\mid S)=0.3,
+\]
+\[
+P(free\mid N)=0.1,\quad P(money\mid N)=0.1.
+\]
+For document ``free money free'', $X=(2,1,0)$. With equal priors,
+\[
+Score(S)=0.5(0.6)^2(0.3)=0.054,
+\]
+\[
+Score(N)=0.5(0.1)^2(0.1)=0.0005.
+\]
+Predict spam. This example omits smoothing for clarity.
+\end{examplebox}
+
+\subsection{Bernoulli Naive Bayes}
+Use Bernoulli Naive Bayes for binary features. Each feature records presence (1) or absence (0), rather than the number of occurrences.
+
+Let $p_{jk}=P(x_j=1\mid C_k)$. Then
+\[
+P(x_j\mid C_k)=p_{jk}^{x_j}(1-p_{jk})^{1-x_j}.
+\]
+The class score is
+\[
+P(C_k)\prod_{j=1}^{d}
+p_{jk}^{x_j}(1-p_{jk})^{1-x_j}.
+\]
+Both presence and absence contribute to the score.
+
+\begin{examplebox}
+Suppose the binary features are \{free, money, meeting\}, and
+\[
+p_S=(0.8,0.7,0.1),\qquad p_N=(0.1,0.2,0.8).
+\]
+For the email ``free money'', $X=(1,1,0)$. With equal priors:
+\[
+Score(S)=0.5(0.8)(0.7)(1-0.1)=0.252,
+\]
+\[
+Score(N)=0.5(0.1)(0.2)(1-0.8)=0.002.
+\]
+Predict spam. The factor $(1-p)$ for ``meeting'' is included because meeting is absent.
+\end{examplebox}
+
+\subsection{Choosing a variant}
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}lXXX@{}}
+\toprule
+\textbf{Variant} & \textbf{Input} & \textbf{Typical use} & \textbf{What it models}\\
+\midrule
+Gaussian & Continuous values & Measurements, marks, sensor data & Class-specific normal density\\
+Multinomial & Nonnegative counts & Word counts, token frequencies & Count-based feature probabilities\\
+Bernoulli & Binary values & Word presence/absence & Presence and absence probabilities\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{How Naive Bayes is trained}
+Naive Bayes is generally a frequency/statistics-based estimator. It does not normally use gradient descent to learn a large set of weights.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{naive_bayes_pipeline.png}
+\caption{Simplified training and prediction workflow.}
+\end{figure}
+
+\begin{enumerate}[leftmargin=*]
+\item Separate training examples by their known class.
+\item Estimate class priors, for example $P(C_k)=N_k/N$.
+\item Estimate feature likelihood parameters for each class.
+\item Store the estimated parameters.
+\item For a new observation, calculate one score per class.
+\item Predict the class with the largest score.
+\end{enumerate}
+
+\subsection{Maximum Likelihood Estimation}
+Maximum Likelihood Estimation (MLE) chooses parameter values that make the observed training data most likely.
+
+For class priors, the MLE is
+\[
+\hat P(C_k)=\frac{N_k}{N},
+\]
+where $N_k$ is the number of training examples in class $k$, and $N$ is the total number of examples.
+
+For Multinomial NB, the unsmoothed MLE is the class-specific token frequency:
+\[
+\hat P(w_j\mid C_k)=
+\frac{Count(w_j,C_k)}{\sum_i Count(w_i,C_k)}.
+\]
+For Gaussian NB, common MLE estimates are
+\[
+\hat\mu_k=\frac{1}{N_k}\sum_{i:y_i=k}x_i,\qquad
+\hat\sigma_k^2=\frac{1}{N_k}\sum_{i:y_i=k}(x_i-\hat\mu_k)^2.
+\]
+Some implementations use a variance-stabilization convention; implementation details can differ.
+
+\begin{examplebox}
+Suppose $N=10$ students took an exam, with $N_{\text{Pass}}=4$ passing scores $\{70, 80, 90, 80\}$. The MLE class prior and Gaussian parameters for the Pass class are:
+\[
+\hat P(\text{Pass})=\frac{4}{10}=0.4,
+\qquad
+\hat\mu_{\text{Pass}}=\frac{70+80+90+80}{4}=80,
+\]
+\[
+\hat\sigma_{\text{Pass}}^2=\frac{(70-80)^2+(80-80)^2+(90-80)^2+(80-80)^2}{4}=\frac{100+0+100+0}{4}=50.
+\]
+\end{examplebox}
+
+\section{Zero-frequency problem and Laplace smoothing}
+If a word never appears in a class, its unsmoothed estimated probability is zero. Since Naive Bayes multiplies likelihoods, one zero factor can make the entire class score zero.
+
+For Multinomial NB, additive smoothing gives
+\[
+\boxed{
+\hat P(w_j\mid C_k)=
+\frac{Count(w_j,C_k)+\alpha}
+{N_k+\alpha V}
+}
+\]
+where $V$ is the vocabulary size, $N_k$ is the total token count for class $k$, and $\alpha>0$ is the smoothing parameter. $\alpha=1$ is Laplace smoothing.
+
+\begin{examplebox}
+Suppose a class has 10 total tokens, vocabulary size $V=5$, and a particular word has count 0. With $\alpha=1$:
+\[
+P(w\mid C)=\frac{0+1}{10+1(5)}=\frac{1}{15}.
+\]
+The estimate is no longer zero.
+\end{examplebox}
+
+For Bernoulli NB, smoothing is applied to the number of documents in a class where the feature is present:
+\[
+\hat p_{jk}=\frac{N_{jk}+\alpha}{N_k+2\alpha},
+\]
+where $N_{jk}$ is the number of class-$k$ documents containing feature $j$. The denominator has $2\alpha$ because there are two outcomes: present and absent.
+
+\section{Log probabilities and numerical stability}
+Multiplying many small probabilities can cause numerical underflow. A computer may round an extremely small product to zero.
+
+Taking logarithms converts products into sums:
+\[
+\log(ab)=\log a+\log b.
+\]
+The prediction rule becomes
+\[
+\boxed{
+\hat C=\arg\max_{C_k}
+\left[\log P(C_k)+
+\sum_{j=1}^{d}\log P(x_j\mid C_k)\right].
+}
+\]
+Because logarithm is strictly increasing, taking logs preserves the ranking of positive class scores. In practice, use stable log-probability calculations and avoid taking the logarithm of zero; smoothing or appropriate model handling prevents zero likelihoods.
+
+\begin{examplebox}
+Suppose a document has 3 words with likelihoods $0.001$, $0.002$, and $0.0005$ under class $C_1$. Multiplying directly gives
+\[
+0.001 \times 0.002 \times 0.0005 = 10^{-9},
+\]
+which can underflow to $0$ on long documents with hundreds of words. Using natural logarithms gives
+\[
+\ln(0.001)+\ln(0.002)+\ln(0.0005)\approx -6.91 - 6.21 - 7.60 = -20.72,
+\]
+a well-scaled number that preserves the exact class ranking.
+\end{examplebox}
+
+\section{Strengths, limitations, and practical cautions}
+\subsection{Strengths}
+\begin{itemize}[leftmargin=*]
+\item Simple and fast to train and predict.
+\item Often effective for high-dimensional text classification.
+\item Works with relatively small training datasets.
+\item Produces probabilistic class scores.
+\item Different variants handle different feature types.
+\end{itemize}
+
+\subsection{Limitations}
+\begin{itemize}[leftmargin=*]
+\item The conditional-independence assumption is often unrealistic.
+\item Strongly correlated features can lead to overcounting evidence.
+\item Probability estimates may be poorly calibrated even when classification accuracy is good.
+\item The chosen likelihood distribution must suit the feature type.
+\item Unseen categories or words require careful smoothing and preprocessing.
+\end{itemize}
+
+\subsection{Practical cautions}
+\begin{itemize}[leftmargin=*]
+\item Choose the variant based on the meaning and representation of the features, not merely on which one is easiest to run.
+\item Fit vocabulary and all preprocessing steps using training data only to avoid data leakage.
+\item Evaluate on held-out data; accuracy alone may be misleading for imbalanced classes.
+\item Gaussian NB uses densities for continuous values; a density value is not itself a probability of an exact point.
+\item Multinomial NB expects nonnegative count-like inputs; Bernoulli NB expects binary inputs.
+\end{itemize}
+
+\section{Worked end-to-end summary}
+Consider a new email represented by the words ``free'' and ``money''. A basic Multinomial NB classifier:
+\begin{enumerate}[leftmargin=*]
+\item Learns $P(Spam)$ and $P(NotSpam)$ from class frequencies.
+\item Builds a vocabulary and counts words within each class.
+\item Estimates $P(free\mid class)$ and $P(money\mid class)$.
+\item Applies smoothing so unseen words do not force a zero score.
+\item Computes log-scores:
+\[
+L_k=\log P(C_k)+2\log P(free\mid C_k)
++\log P(money\mid C_k).
+\]
+\item Predicts the class with the larger log-score.
+\end{enumerate}
+
+\begin{examplebox}
+Using natural logs with $P(S)=0.4$, $P(N)=0.6$, and smoothed word probabilities $P(\text{free}\mid S)=0.5$, $P(\text{money}\mid S)=0.3$, $P(\text{free}\mid N)=0.1$, $P(\text{money}\mid N)=0.1$ on ``free money free'':
+\[
+L_S=\ln(0.4)+2\ln(0.5)+\ln(0.3)\approx -0.916 + 2(-0.693) - 1.204 = -3.506,
+\]
+\[
+L_N=\ln(0.6)+2\ln(0.1)+\ln(0.1)\approx -0.511 + 2(-2.303) - 2.303 = -7.420.
+\]
+Since $-3.506 > -7.420$, the classifier predicts \textbf{Spam}.
+\end{examplebox}
+
+\begin{keybox}
+\textbf{Remember the complete idea:}
+\begin{itemize}[leftmargin=*]
+\item Bayes' theorem updates class probabilities using evidence.
+\item The naive assumption factorizes the feature likelihood.
+\item Gaussian, Multinomial, and Bernoulli variants model different feature types.
+\item MLE estimates parameters from training data.
+\item Smoothing handles zero-frequency problems.
+\item Log probabilities make computation numerically stable.
+\end{itemize}
+\end{keybox}
+
+\section{Quick revision questions}
+\begin{enumerate}[leftmargin=*]
+\item What is the difference between $P(Spam\mid Free)$ and $P(Free\mid Spam)$?
+\item Why is the Naive Bayes independence assumption called ``naive''?
+\item Which variant is appropriate for continuous measurements?
+\item Why does Multinomial NB use word counts?
+\item How does Bernoulli NB account for absent words?
+\item What is the zero-frequency problem?
+\item Why does Laplace smoothing add $\alpha$ to counts?
+\item Why are log probabilities used in implementations?
+\item Why can Naive Bayes work well even when its independence assumption is imperfect?
+\end{enumerate}
+
+\end{document}

@@ -1,0 +1,620 @@
+% ==============================================================================
+% Machine Learning & Statistical Theory Notes — Decision Trees
+% Author: Noted by Md. Inzamamul Lohani (Software Engineering, IIT, DU)
+% Architecture: Article-based Notes with Section / Subsection Hierarchy
+% Compile: pdflatex Decision_Tree.tex && pdflatex Decision_Tree.tex
+% ==============================================================================
+
+\documentclass[11pt,a4paper]{article}
+
+% ==================== Core Packages ====================
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=25mm,headheight=15pt]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage[section]{placeins}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\usepackage{caption}
+
+% Number equations per section (e.g., (1.1), (1.2))
+\numberwithin{equation}{section}
+
+% ==================== Color Palette ====================
+\definecolor{Navy}{HTML}{17324D}        % Primary headings, main emphasis
+\definecolor{Blue}{HTML}{2878B5}        % Secondary headings, key idea frame
+\definecolor{Teal}{HTML}{168477}        % Sub-headings, intuition frame
+\definecolor{Gold}{HTML}{D18B26}        % Warnings, alerts frame
+\definecolor{PaleBlue}{HTML}{EDF5FB}    % Key idea background
+\definecolor{PaleTeal}{HTML}{EAF6F3}    % Intuition background
+\definecolor{PaleGold}{HTML}{FFF6E6}    % Warning background
+\definecolor{Ink}{HTML}{263238}         % Body text
+\definecolor{Muted}{HTML}{61717D}       % Headers, footers, meta text
+\definecolor{CodeBg}{HTML}{F7F8FA}      % Code block background
+\definecolor{CodeGreen}{HTML}{236E41}   % Code comments
+\definecolor{CodePurple}{HTML}{73378C}  % Code strings
+
+% ==================== Topic & Metadata Definition ====================
+\newcommand{\topicname}{Decision Trees}
+
+% ==================== Hyperlink Setup ====================
+\hypersetup{
+  colorlinks=true,
+  linkcolor=Navy,
+  urlcolor=Blue,
+  citecolor=Teal,
+  pdftitle={\topicname\ Notes},
+  pdfauthor={Md. Inzamamul Lohani}
+}
+
+% Graphics directory
+\graphicspath{{images/}}
+
+% Paragraph & list spacing
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\setlist[itemize]{leftmargin=1.5em,itemsep=2pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=1.7em,itemsep=3pt,topsep=3pt}
+\captionsetup{font=small,labelfont=bf}
+
+% ==================== Styled Callout Boxes ====================
+\newtcolorbox{keyidea}[1][]{
+  enhanced,breakable,
+  colback=PaleBlue,colframe=Blue,
+  boxrule=.7pt,arc=2mm,
+  left=3.5mm,right=3.5mm,top=2.5mm,bottom=2.5mm,
+  title=Key idea,fonttitle=\bfseries\color{Navy},
+  #1
+}
+
+\newtcolorbox{intuition}[1][]{
+  enhanced,breakable,
+  colback=PaleTeal,colframe=Teal,
+  boxrule=.7pt,arc=2mm,
+  left=3.5mm,right=3.5mm,top=2.5mm,bottom=2.5mm,
+  title=Intuition,fonttitle=\bfseries\color{Navy},
+  #1
+}
+
+\newtcolorbox{warningbox}[1][]{
+  enhanced,breakable,
+  colback=PaleGold,colframe=Gold,
+  boxrule=.7pt,arc=2mm,
+  left=3.5mm,right=3.5mm,top=2.5mm,bottom=2.5mm,
+  title=Important note,fonttitle=\bfseries\color{Navy},
+  #1
+}
+
+\newtcolorbox{worked}[1][]{
+  enhanced,breakable,
+  colback=white,colframe=Muted!65,
+  boxrule=.6pt,arc=2mm,
+  left=3.5mm,right=3.5mm,top=2.5mm,bottom=2.5mm,
+  title=Worked example,fonttitle=\bfseries\color{Navy},
+  #1
+}
+
+% ==================== Code Block Styling ====================
+\lstdefinestyle{pythonstyle}{
+  language=Python,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{Navy}\bfseries,
+  commentstyle=\color{CodeGreen}\itshape,
+  stringstyle=\color{CodePurple},
+  backgroundcolor=\color{CodeBg},
+  frame=single,
+  rulecolor=\color{black!15},
+  breaklines=true,
+  showstringspaces=false,
+  numbers=left,
+  numberstyle=\tiny\color{Muted},
+  xleftmargin=1.5em,
+  framexleftmargin=1.2em
+}
+\lstset{style=pythonstyle}
+
+% ==================== Header & Footer Setup ====================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Machine Learning}
+\fancyhead[R]{\topicname}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+% ==================== Section Headings Styling ====================
+\titleformat{\section}
+  {\Large\bfseries\color{Navy}}{\thesection\quad}{0pt}{}
+\titlespacing*{\section}{0pt}{14pt}{8pt}
+
+\titleformat{\subsection}
+  {\large\bfseries\color{Navy}}{\thesubsection\quad}{0pt}{}
+\titlespacing*{\subsection}{0pt}{10pt}{5pt}
+
+\titleformat{\subsubsection}
+  {\normalsize\bfseries\color{Teal}}{\thesubsubsection\quad}{0pt}{}
+\titlespacing*{\subsubsection}{0pt}{8pt}{4pt}
+
+% ==================== Helpful Mathematical Notation ====================
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\Gini}{\operatorname{Gini}}
+\newcommand{\MSE}{\operatorname{MSE}}
+\newcommand{\argmin}{\operatorname*{arg\,min}}
+\newcommand{\argmax}{\operatorname*{arg\,max}}
+\newcommand{\abs}[1]{\left|#1\right|}
+
+% ==============================================================================
+% DOCUMENT BODY
+% ==============================================================================
+\begin{document}
+
+% ==================== Title Page ====================
+\begin{titlepage}
+  \centering
+  \vspace*{\fill}
+  {\Huge\bfseries \topicname\par}
+  \vspace{2.5em}
+  {\large Noted by Md. Inzamamul Lohani\par}
+  \vspace{0.4em}
+  {\large Software Engineering, IIT, DU\par}
+  \vspace{2em}
+  {\large \today\par}
+  \vspace*{\fill}
+\end{titlepage}
+
+\setcounter{page}{2}
+\begingroup
+\setlength{\parskip}{0pt}
+\tableofcontents
+\endgroup
+\newpage
+
+% ==============================================================================
+\section{The Big Picture \& Motivation}
+% ==============================================================================
+
+\subsection{Introduction and Problem Formulation}
+A \textbf{Decision Tree} is a supervised machine-learning algorithm that predicts an output by asking a sequence of questions about input features. Each question partitions the available examples into smaller groups. Eventually, an example reaches a terminal node called a \textbf{leaf}, where the prediction is produced.
+
+Decision trees support two main tasks:
+\begin{itemize}
+  \item \textbf{Classification:} predict a category, such as Pass/Fail or Spam/Not Spam.
+  \item \textbf{Regression:} predict a number, such as house price, temperature, or delivery time.
+\end{itemize}
+A tree does not assume that the relationship between features and target must be a straight line. It learns a collection of if--then rules from data.
+
+\subsubsection*{Intuitive example}
+Suppose we want to predict whether a student passes an examination. Potential features include study hours, attendance, and previous score. A tree may first ask whether study hours exceed a threshold. Depending on the answer, it may ask another question or produce a prediction.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth]{tree_structure.png}
+  \caption{Illustrative tree structure. Internal nodes contain questions; leaves contain predictions.}
+  \label{fig:tree-structure}
+\end{figure}
+
+\begin{keyidea}[title=Core concept]
+A Decision Tree partitions the feature space recursively into axis-aligned regions using simple if--then tests, making predictions by routing each observation from the root node down to a terminal leaf.
+\end{keyidea}
+
+\subsubsection*{Tree vocabulary and structure}
+\begin{description}
+  \item[Root node] The first node, containing the complete training set.
+  \item[Decision/internal node] A node that tests a feature condition.
+  \item[Branch] An outcome of a test, such as Yes or No.
+  \item[Leaf/terminal node] A node with no children; it stores the final prediction.
+  \item[Split] The operation that partitions one node's examples into child nodes.
+  \item[Feature] An input variable, often denoted by $X_j$.
+  \item[Target] The value to predict, often denoted by $y$.
+  \item[Depth] Number of edges from the root to a node. The root has depth zero.
+  \item[Threshold] A numerical boundary, such as $X_j \leq 3.5$.
+\end{description}
+Prediction follows one path from root to leaf. Standard CART trees use binary splits. Other tree algorithms can use multiway splits for categorical attributes.
+
+\subsection{Geometric and Intuitive Foundation}
+Training repeatedly searches for a useful split:
+\begin{enumerate}
+  \item Put all training examples in the root.
+  \item Generate candidate feature tests.
+  \item Measure how well each test separates target values.
+  \item Select the best candidate according to an impurity or error criterion.
+  \item Create child nodes and repeat recursively.
+  \item Stop when a stopping condition is met and assign predictions to leaves.
+\end{enumerate}
+
+\begin{intuition}[title=Greedy splitting and axis-aligned partitions]
+This procedure is usually \textbf{greedy}: the best split at the current node is selected without searching every possible complete tree. A locally best split is not guaranteed to create the globally optimal tree, but it keeps training fast and interpretable.
+\end{intuition}
+
+\subsubsection*{Classification trees vs.\ regression trees}
+\begin{itemize}
+  \item \textbf{Classification:} The target is categorical. A leaf commonly predicts the majority class among the training examples that reach it. Class probabilities can be estimated from class proportions in that leaf.
+  \item \textbf{Regression:} The target is numerical. A common objective is to minimize weighted squared error inside child nodes. A leaf typically predicts the mean target value of its training examples:
+  \begin{equation}
+    \MSE = \frac{1}{N}\sum_{i=1}^{N}(y_i - \bar{y})^2.
+    \label{eq:mse}
+  \end{equation}
+  The split search seeks to reduce weighted within-node squared error.
+\end{itemize}
+
+\begin{worked}[title=Worked regression example]
+Suppose house sizes and prices (in thousands of dollars) are:
+\begin{center}
+\begin{tabular}{ccc}
+\toprule
+House & Size (sq.\ ft.) & Price ($\$1000$s) \\
+\midrule
+A & 500 & 100 \\
+B & 600 & 120 \\
+C & 700 & 140 \\
+D & 1500 & 250 \\
+E & 1600 & 270 \\
+F & 1700 & 290 \\
+\bottomrule
+\end{tabular}
+\end{center}
+A split between $700$ and $1500$ sq.\ ft.\ creates two groups. The first leaf predicts $(100+120+140)/3 = 120$, and the second predicts $(250+270+290)/3 = 270$.
+\end{worked}
+
+\subsection{Comparison: Decision Trees and Tree Ensembles}
+Single decision trees form the building blocks of powerful ensemble methods:
+
+\begin{center}
+\small
+\begin{tabularx}{0.96\textwidth}{>{\bfseries}l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+Algorithm & Main Idea & Relationship to Decision Trees \\
+\midrule
+Random Forest & Train many trees on bootstrapped samples and random feature subsets; aggregate predictions. & Often reduces variance compared with one tree. \\
+Gradient Boosting & Add trees sequentially so later trees improve the current ensemble, often following gradients of a loss function. & Builds a strong model from a sequence of trees. \\
+XGBoost & An optimized gradient-boosted tree system with regularization and engineering improvements. & Powerful tree ensemble, not one simple interpretable tree. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+
+% ==============================================================================
+\section{Mathematical Foundations \& Derivation}
+% ==============================================================================
+
+\subsection{Classification Impurity: Entropy and Information Gain}
+For a node $S$ with class probabilities $p_1, \ldots, p_K$, \textbf{entropy} is
+\begin{equation}
+  \boxed{H(S) = -\sum_{k=1}^{K} p_k \log_2(p_k).}
+  \label{eq:entropy}
+\end{equation}
+We define $0\log_2(0) = 0$. A pure node has entropy zero. For two classes, a $50/50$ node has entropy one bit, the maximum.
+
+\begin{center}
+\begin{tabular}{ccc}
+\toprule
+Class A & Class B & Entropy \\
+\midrule
+6 & 0 & 0.000 \\
+5 & 1 & 0.650 \\
+4 & 2 & 0.918 \\
+3 & 3 & 1.000 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsubsection*{Information Gain}
+\textbf{Information Gain} is the reduction in entropy after a split:
+\begin{equation}
+  \boxed{IG(S, \text{split}) = H(S) - \sum_{j=1}^{m} \frac{\abs{S_j}}{\abs{S}} H(S_j).}
+  \label{eq:info-gain}
+\end{equation}
+Here $S_j$ is child $j$, and $\abs{S_j}/\abs{S}$ is the fraction of parent examples in that child. Weighting is important because child nodes may have different sizes.
+
+\begin{worked}[title=Information Gain calculation]
+A parent contains $6$ Pass and $4$ Fail examples:
+\begin{equation*}
+  H(S) = -0.6\log_2(0.6) - 0.4\log_2(0.4) \approx 0.971.
+\end{equation*}
+A split creates Child A with $4$ Pass and $1$ Fail, and Child B with $2$ Pass and $3$ Fail. Their entropies are approximately $0.722$ and $0.971$. Thus,
+\begin{equation*}
+  H_{\text{after}} = \frac{5}{10}(0.722) + \frac{5}{10}(0.971) \approx 0.847,
+  \qquad IG = 0.971 - 0.847 = 0.124.
+\end{equation*}
+A larger Information Gain means a greater reduction in entropy.
+\end{worked}
+
+\subsection{Classification Impurity: Gini Impurity}
+\textbf{Gini impurity} is
+\begin{equation}
+  \boxed{\Gini(S) = 1 - \sum_{k=1}^{K} p_k^2.}
+  \label{eq:gini}
+\end{equation}
+For two classes, Gini is zero for a pure node and $0.5$ for a $50/50$ node.
+
+\begin{center}
+\begin{tabular}{ccc}
+\toprule
+Class A & Class B & Gini \\
+\midrule
+6 & 0 & 0.000 \\
+5 & 1 & 0.278 \\
+4 & 2 & 0.444 \\
+3 & 3 & 0.500 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For a candidate split, the impurity reduction is
+\begin{equation}
+  \Delta\Gini = \Gini(\text{parent}) - \sum_{j} \frac{\abs{S_j}}{\abs{S}}\Gini(S_j).
+  \label{eq:gini-gain}
+\end{equation}
+We choose the split with the largest impurity reduction, equivalently the smallest weighted child Gini.
+
+\subsubsection*{Entropy vs.\ Gini}
+Both measures quantify class mixing and often select similar splits. Entropy uses logarithms and is associated with Information Gain. Gini is computationally simpler and is commonly used by CART implementations. Neither is universally best for every dataset.
+
+\subsection{Complete Numerical Example: Finding the Best Split}
+We will build a small classification tree by hand.
+
+\subsubsection*{Dataset}
+\begin{center}
+\begin{tabular}{ccc}
+\toprule
+Student & Study hours ($x$) & Result ($y$) \\
+\midrule
+A & 1 & Fail \\
+B & 2 & Fail \\
+C & 3 & Fail \\
+D & 4 & Pass \\
+E & 5 & Pass \\
+F & 6 & Pass \\
+\bottomrule
+\end{tabular}
+\end{center}
+There are $3$ Pass and $3$ Fail examples. Root Gini:
+\begin{equation}
+  \Gini_{\text{root}} = 1 - \left(\frac{3}{6}\right)^2 - \left(\frac{3}{6}\right)^2 = 0.5.
+\end{equation}
+
+\subsubsection*{Candidate thresholds}
+Sort the unique feature values: $1, 2, 3, 4, 5, 6$. For a numerical feature, candidate thresholds are commonly midpoints between consecutive values:
+\begin{equation*}
+  1.5,\quad 2.5,\quad 3.5,\quad 4.5,\quad 5.5.
+\end{equation*}
+For threshold $t$, divide the data into $x \leq t$ and $x > t$.
+
+\subsubsection*{Calculate each candidate}
+For $t = 1.5$, the left child contains one Fail and has Gini $0$. The right child contains $3$ Pass and $2$ Fail:
+\begin{equation*}
+  \Gini(R) = 1 - (3/5)^2 - (2/5)^2 = 0.48.
+\end{equation*}
+The weighted child Gini is
+\begin{equation*}
+  \frac{1}{6}(0) + \frac{5}{6}(0.48) = 0.400.
+\end{equation*}
+Repeating this calculation for every threshold gives:
+
+\begin{center}
+\begin{tabular}{cccc}
+\toprule
+Threshold & Left (Fail, Pass) & Right (Fail, Pass) & Weighted Gini \\
+\midrule
+1.5 & (1, 0) & (2, 3) & 0.400 \\
+2.5 & (2, 0) & (1, 3) & 0.250 \\
+3.5 & (3, 0) & (0, 3) & 0.000 \\
+4.5 & (3, 1) & (0, 2) & 0.250 \\
+5.5 & (3, 2) & (0, 1) & 0.400 \\
+\bottomrule
+\end{tabular}
+\end{center}
+The impurity reduction is parent Gini minus weighted child Gini. Threshold $3.5$ is best:
+\begin{equation*}
+  \Delta\Gini = 0.5 - 0 = 0.5.
+\end{equation*}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{threshold_split.png}
+  \caption{Threshold $3.5$ separates all three Fail examples from all three Pass examples.}
+  \label{fig:threshold-split}
+\end{figure}
+
+\subsubsection*{Final tree and predictions}
+The resulting rule is
+\begin{equation}
+  \widehat{y} =
+  \begin{cases}
+    \text{Fail}, & \text{if study hours} \leq 3.5, \\
+    \text{Pass}, & \text{if study hours} > 3.5.
+  \end{cases}
+\end{equation}
+A student studying $2.5$ hours is classified as Fail; one studying $5$ hours is classified as Pass.
+
+\begin{warningbox}[title=Training perfection vs.\ generalization]
+This is a perfect split on this tiny training set, not proof that study hours alone perfectly predict real examination outcomes. Generalization must be tested on separate data.
+\end{warningbox}
+
+
+% ==============================================================================
+\section{Algorithm \& Practical Implementation}
+% ==============================================================================
+
+\subsection{Recursive Splitting, CART, and Stopping Conditions}
+If a split does not make every child pure, the algorithm attempts to split each child again. This is \textbf{recursive partitioning}. Common stopping conditions include:
+\begin{itemize}
+  \item The node is pure or no candidate split improves the objective.
+  \item Maximum depth has been reached.
+  \item The node has fewer than the required number of samples to split.
+  \item A resulting leaf would contain fewer than the minimum allowed samples.
+  \item The maximum number of leaves has been reached.
+\end{itemize}
+
+\subsubsection*{CART and greedy splitting}
+CART means \textbf{Classification and Regression Trees}. It builds binary trees, commonly using Gini impurity for classification and squared-error reduction for regression. It recursively partitions the feature space and supports cost-complexity pruning. Its split search is greedy: it selects the strongest immediate split at each node, but does not guarantee a globally optimal full tree.
+
+\subsection{Python Implementation}
+In practice, `scikit-learn` implements CART with configurable pre-pruning and cost-complexity pruning hyperparameters:
+
+\begin{lstlisting}
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+
+X, y = load_iris(return_X_y=True)
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y
+)
+
+clf = DecisionTreeClassifier(
+    criterion="gini",
+    max_depth=3,
+    min_samples_split=4,
+    min_samples_leaf=2,
+    ccp_alpha=0.01,
+    random_state=42,
+)
+clf.fit(X_train, y_train)
+print("Test accuracy:", clf.score(X_test, y_test))
+\end{lstlisting}
+
+
+% ==============================================================================
+\section{Practical Considerations \& Tuning}
+% ==============================================================================
+
+\subsection{Overfitting, Pruning, and Hyperparameters}
+A deep tree can keep splitting until it memorizes individual training examples. Training error may become very small while validation or test error gets worse. This is \textbf{overfitting}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.82\textwidth]{overfitting_pruning.png}
+  \caption{Illustrative pattern: training error falls while validation error eventually rises. Values are conceptual, not measured data.}
+  \label{fig:overfitting}
+\end{figure}
+
+\subsubsection*{Important hyperparameters}
+\begin{description}
+  \item[\texttt{max\_depth}] Maximum allowed depth. Smaller values constrain complexity.
+  \item[\texttt{min\_samples\_split}] Minimum samples required in a node before it can be split.
+  \item[\texttt{min\_samples\_leaf}] Minimum training samples required in each resulting leaf.
+  \item[\texttt{max\_leaf\_nodes}] Maximum number of leaf nodes.
+  \item[\texttt{ccp\_alpha}] Cost-complexity pruning strength in scikit-learn; larger values generally prune more.
+\end{description}
+
+\subsubsection*{Pre-pruning vs.\ post-pruning}
+\textbf{Pre-pruning} stops growth early, for example by limiting depth or requiring a minimum number of samples to split. It is efficient, but stopping too early can cause underfitting.
+
+\textbf{Post-pruning} first grows a larger tree and then removes branches that do not justify their complexity. A common cost-complexity pruning objective is
+\begin{equation}
+  \boxed{R_\alpha(T) = R(T) + \alpha\abs{T},}
+  \label{eq:ccp}
+\end{equation}
+where $R(T)$ is empirical risk, $\abs{T}$ is the number of terminal leaves, and $\alpha \geq 0$ controls the complexity penalty. Larger $\alpha$ favors smaller trees. Select it with validation or cross-validation, not by repeatedly checking test performance.
+
+\subsubsection*{Bias--variance perspective}
+A very small tree may miss important patterns, producing high bias and underfitting. A very deep tree can be sensitive to small changes in training data, producing high variance and overfitting. Conceptually,
+\begin{equation}
+  \text{Expected prediction error} \approx \text{Bias}^2 + \text{Variance} + \text{Irreducible noise}.
+\end{equation}
+The goal is not to maximize depth or minimize training error, but to achieve strong performance on unseen data.
+
+\subsection{Feature Importance, Advantages, and Limitations}
+Impurity-based feature importance sums the weighted impurity reductions attributed to a feature across the tree and commonly normalizes the totals. \textbf{Permutation importance} is an alternative: shuffle one feature in validation data and measure how much performance worsens; a large drop suggests the model relied on that feature.
+
+\begin{warningbox}[title=Interpreting feature importance]
+Impurity-based feature importance does \emph{not} show that a feature causes the target. It can favor features with many possible split points or high cardinality, correlated features can share or distort apparent importance, and importance depends on the model and dataset.
+\end{warningbox}
+
+\subsubsection*{Advantages}
+\begin{itemize}
+  \item Rules can be visualized and explained.
+  \item Trees model nonlinear relationships and feature interactions.
+  \item Feature scaling is generally unnecessary.
+  \item Trees support classification and regression.
+  \item A prediction can be traced through conditions.
+\end{itemize}
+
+\subsubsection*{Limitations}
+\begin{itemize}
+  \item Deep trees can overfit.
+  \item Small data changes can produce a different tree.
+  \item Greedy splitting does not guarantee a globally optimal tree.
+  \item Standard splits are axis-aligned and may need many nodes for diagonal boundaries.
+  \item Regression-tree predictions are piecewise constant.
+  \item Impurity-based importance can be misleading.
+\end{itemize}
+
+\subsection{Practical Machine-Learning Workflow}
+\begin{enumerate}
+  \item Define the target and understand the features.
+  \item Split data into training, validation, and test sets, or use cross-validation.
+  \item Train a baseline tree.
+  \item Tune depth, minimum split size, minimum leaf size, and pruning strength.
+  \item Evaluate using metrics appropriate to the task.
+  \item Inspect the learned rules and check whether they are plausible.
+  \item Report test performance only after model selection is complete.
+\end{enumerate}
+Classification metrics include accuracy, precision, recall, F1-score, and ROC-AUC. Regression metrics include MAE, MSE/RMSE, and $R^2$. Choose metrics based on the problem and the costs of different errors.
+
+
+\newpage
+% ==============================================================================
+\section{Revision Sheet \& Self-Test}
+% ==============================================================================
+
+\subsection{The Essential Formulas}
+\begin{align*}
+  \text{Entropy:}\quad & H(S) = -\sum_{k=1}^{K} p_k \log_2(p_k) \\
+  \text{Information Gain:}\quad & IG(S, \text{split}) = H(S) - \sum_{j=1}^{m} \frac{\abs{S_j}}{\abs{S}} H(S_j) \\
+  \text{Gini Impurity:}\quad & \Gini(S) = 1 - \sum_{k=1}^{K} p_k^2 \\
+  \text{Gini Reduction:}\quad & \Delta\Gini = \Gini(\text{parent}) - \sum_{j} \frac{\abs{S_j}}{\abs{S}}\Gini(S_j) \\
+  \text{Regression Impurity:}\quad & \MSE = \frac{1}{N}\sum_{i=1}^{N}(y_i - \bar{y})^2 \\
+  \text{Cost-Complexity Pruning:}\quad & R_\alpha(T) = R(T) + \alpha\abs{T}
+\end{align*}
+
+\subsection{Conceptual Summary}
+\begin{itemize}
+  \item Decision trees learn hierarchical if--then rules by recursively partitioning the feature space.
+  \item Classification splits maximize Information Gain (entropy reduction) or Gini reduction; regression splits minimize weighted within-node MSE.
+  \item CART grows binary trees greedily and supports both pre-pruning (depth/sample limits) and post-pruning (cost-complexity pruning).
+  \item Unrestricted trees overfit easily; ensembles such as Random Forest and Gradient Boosting combine many trees to improve generalization.
+\end{itemize}
+
+\subsection{Self-Test Questions}
+\begin{enumerate}
+  \item What is the difference between a decision node and a leaf?
+  \item Why do we weight child impurity by the number of samples?
+  \item A binary node contains $8$ positive and $2$ negative examples. Calculate its Gini impurity.
+  \item If parent Gini is $0.48$ and weighted child Gini is $0.20$, what is the reduction?
+  \item Why are midpoints between sorted feature values useful candidate thresholds?
+  \item Why can a tree have zero training error but poor test performance?
+  \item Distinguish \texttt{min\_samples\_split} from \texttt{min\_samples\_leaf}.
+  \item Why is impurity-based feature importance not a causal explanation?
+  \item How does Random Forest differ from one decision tree?
+\end{enumerate}
+
+\subsection{Short Answers}
+\begin{enumerate}
+  \item A decision node tests a condition and has children; a leaf is terminal and provides a prediction.
+  \item It accounts for different child-node sizes.
+  \item $1 - (8/10)^2 - (2/10)^2 = 0.32$.
+  \item $0.48 - 0.20 = 0.28$.
+  \item They represent distinct partitions between adjacent observed values.
+  \item The tree may memorize noise or individual examples rather than learn general patterns.
+  \item The first controls whether a node may split; the second constrains the size of every resulting leaf.
+  \item It measures model split improvement or reliance, not causation.
+  \item Random Forest combines many randomized trees instead of relying on one tree.
+\end{enumerate}
+
+\begin{keyidea}[title=Final Mental Model]
+A decision tree learns feature-based rules by repeatedly selecting splits that improve class purity or reduce prediction error. Entropy, Information Gain, and Gini explain classification splits; squared-error reduction is common for regression. Since unrestricted trees can overfit, depth constraints and pruning matter, and final performance must always be evaluated on held-out test data.
+\end{keyidea}
+
+\end{document}

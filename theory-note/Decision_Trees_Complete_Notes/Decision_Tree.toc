@@ -1,0 +1,20 @@
+\contentsline {section}{\numberline {1}The Big Picture \& Motivation}{3}{section.1}%
+\contentsline {subsection}{\numberline {1.1}Introduction and Problem Formulation}{3}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}Geometric and Intuitive Foundation}{4}{subsection.1.2}%
+\contentsline {subsection}{\numberline {1.3}Comparison: Decision Trees and Tree Ensembles}{5}{subsection.1.3}%
+\contentsline {section}{\numberline {2}Mathematical Foundations \& Derivation}{5}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Classification Impurity: Entropy and Information Gain}{5}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Classification Impurity: Gini Impurity}{6}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}Complete Numerical Example: Finding the Best Split}{7}{subsection.2.3}%
+\contentsline {section}{\numberline {3}Algorithm \& Practical Implementation}{8}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Recursive Splitting, CART, and Stopping Conditions}{8}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Python Implementation}{8}{subsection.3.2}%
+\contentsline {section}{\numberline {4}Practical Considerations \& Tuning}{9}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Overfitting, Pruning, and Hyperparameters}{9}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Feature Importance, Advantages, and Limitations}{10}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.3}Practical Machine-Learning Workflow}{11}{subsection.4.3}%
+\contentsline {section}{\numberline {5}Revision Sheet \& Self-Test}{12}{section.5}%
+\contentsline {subsection}{\numberline {5.1}The Essential Formulas}{12}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}Conceptual Summary}{12}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}Self-Test Questions}{12}{subsection.5.3}%
+\contentsline {subsection}{\numberline {5.4}Short Answers}{12}{subsection.5.4}%
