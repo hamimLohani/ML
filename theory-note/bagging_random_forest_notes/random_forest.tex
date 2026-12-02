@@ -1,0 +1,698 @@
+% ==============================================================================
+% Machine Learning & Statistical Theory Notes — Bagging and Random Forest
+% Author: Noted by Md. Inzamamul Lohani (Software Engineering, IIT, DU)
+% Architecture: Article-based Notes with Section / Subsection Hierarchy
+% Compile: pdflatex random_forest.tex && pdflatex random_forest.tex
+% ==============================================================================
+
+\documentclass[11pt,a4paper]{article}
+
+% ==================== Core Packages ====================
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=25mm,headheight=15pt]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage[section]{placeins}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\usepackage{caption}
+
+% Number equations per section (e.g., (1.1), (1.2))
+\numberwithin{equation}{section}
+
+% ==================== Color Palette ====================
+\definecolor{Navy}{HTML}{17324D}        % Primary headings, main emphasis
+\definecolor{Blue}{HTML}{2878B5}        % Secondary headings, key idea frame
+\definecolor{Teal}{HTML}{168477}        % Sub-headings, intuition frame
+\definecolor{Gold}{HTML}{D18B26}        % Warnings, alerts frame
+\definecolor{PaleBlue}{HTML}{EDF5FB}    % Key idea background
+\definecolor{PaleTeal}{HTML}{EAF6F3}    % Intuition background
+\definecolor{PaleGold}{HTML}{FFF6E6}    % Warning background
+\definecolor{Ink}{HTML}{263238}         % Body text
+\definecolor{Muted}{HTML}{61717D}       % Headers, footers, meta text
+\definecolor{CodeBg}{HTML}{F7F8FA}      % Code block background
+\definecolor{CodeGreen}{HTML}{236E41}   % Code comments
+\definecolor{CodePurple}{HTML}{73378C}  % Code strings
+
+% ==================== Topic & Metadata Definition ====================
+\newcommand{\topicname}{Bagging and Random Forest}
+
+% ==================== Hyperlink Setup ====================
+\hypersetup{
+  colorlinks=true,
+  linkcolor=Navy,
+  urlcolor=Blue,
+  citecolor=Teal,
+  pdftitle={\topicname\ Notes},
+  pdfauthor={Md. Inzamamul Lohani}
+}
+
+% Graphics directory
+\graphicspath{{images/}}
+
+% Paragraph & list spacing
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\setlist[itemize]{leftmargin=1.5em,itemsep=2pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=1.7em,itemsep=3pt,topsep=3pt}
+\captionsetup{font=small,labelfont=bf}
+
+% ==================== Styled Callout Boxes ====================
+% 1. Key Idea Box (Blue)
+\newtcolorbox{keyidea}[1][]{
+  enhanced,breakable,
+  colback=PaleBlue,colframe=Blue,
+  boxrule=.7pt,arc=2mm,
+  left=3.5mm,right=3.5mm,top=2.5mm,bottom=2.5mm,
+  title=Key idea,fonttitle=\bfseries\color{Navy},
+  #1
+}
+
+% 2. Intuition Box (Teal)
+\newtcolorbox{intuition}[1][]{
+  enhanced,breakable,
+  colback=PaleTeal,colframe=Teal,
+  boxrule=.7pt,arc=2mm,
+  left=3.5mm,right=3.5mm,top=2.5mm,bottom=2.5mm,
+  title=Intuition,fonttitle=\bfseries\color{Navy},
+  #1
+}
+
+% 3. Warning / Important Note Box (Gold)
+\newtcolorbox{warningbox}[1][]{
+  enhanced,breakable,
+  colback=PaleGold,colframe=Gold,
+  boxrule=.7pt,arc=2mm,
+  left=3.5mm,right=3.5mm,top=2.5mm,bottom=2.5mm,
+  title=Important note,fonttitle=\bfseries\color{Navy},
+  #1
+}
+
+% 4. Worked Example Box (Clean border)
+\newtcolorbox{worked}[1][]{
+  enhanced,breakable,
+  colback=white,colframe=Muted!65,
+  boxrule=.6pt,arc=2mm,
+  left=3.5mm,right=3.5mm,top=2.5mm,bottom=2.5mm,
+  title=Worked example,fonttitle=\bfseries\color{Navy},
+  #1
+}
+
+% ==================== Code Block Styling ====================
+\lstdefinestyle{pythonstyle}{
+  language=Python,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{Navy}\bfseries,
+  commentstyle=\color{CodeGreen}\itshape,
+  stringstyle=\color{CodePurple},
+  backgroundcolor=\color{CodeBg},
+  frame=single,
+  rulecolor=\color{black!15},
+  breaklines=true,
+  showstringspaces=false,
+  numbers=left,
+  numberstyle=\tiny\color{Muted},
+  xleftmargin=1.5em,
+  framexleftmargin=1.2em
+}
+\lstset{style=pythonstyle}
+
+% ==================== Header & Footer Setup ====================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Machine Learning}
+\fancyhead[R]{\topicname}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+% ==================== Section Headings Styling ====================
+\titleformat{\section}
+  {\Large\bfseries\color{Navy}}{\thesection\quad}{0pt}{}
+\titlespacing*{\section}{0pt}{14pt}{8pt}
+
+\titleformat{\subsection}
+  {\large\bfseries\color{Navy}}{\thesubsection\quad}{0pt}{}
+\titlespacing*{\subsection}{0pt}{10pt}{5pt}
+
+\titleformat{\subsubsection}
+  {\normalsize\bfseries\color{Teal}}{\thesubsubsection\quad}{0pt}{}
+\titlespacing*{\subsubsection}{0pt}{8pt}{4pt}
+
+% ==================== Helpful Mathematical Notation ====================
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\argmin}{\operatorname*{arg\,min}}
+\newcommand{\argmax}{\operatorname*{arg\,max}}
+\newcommand{\mode}{\operatorname{mode}}
+\newcommand{\Gini}{\operatorname{Gini}}
+\newcommand{\Entropy}{\operatorname{H}}
+\newcommand{\IG}{\operatorname{IG}}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\abs}[1]{\left|#1\right|}
+
+% ==============================================================================
+% DOCUMENT BODY
+% ==============================================================================
+\begin{document}
+
+% ==================== Title Page ====================
+\begin{titlepage}
+  \centering
+  \vspace*{\fill}
+  {\Huge\bfseries \topicname\par}
+  \vspace{0.8em}
+  {\large\itshape From ensemble-learning intuition to bootstrap mathematics, Random Forest construction, feature importance, and practical evaluation.\par}
+  \vspace{2.5em}
+  {\large Noted by Md. Inzamamul Lohani\par}
+  \vspace{0.4em}
+  {\large Software Engineering, IIT, DU\par}
+  \vspace{2em}
+  {\large \today\par}
+  \vspace*{\fill}
+\end{titlepage}
+
+\setcounter{page}{2}
+\tableofcontents
+\newpage
+
+% ==============================================================================
+\section{The Big Picture \& Motivation}
+% ==============================================================================
+
+\subsection{Learning Objectives and Prerequisites}
+After studying these notes, you should be able to:
+\begin{itemize}
+  \item explain ensemble learning and distinguish bagging, boosting, and stacking;
+  \item construct bootstrap samples and explain the approximately $63.2\%$ inclusion result;
+  \item derive how averaging reduces variance and why correlation between models matters;
+  \item explain Random Forest's two sources of randomness;
+  \item calculate Gini impurity, entropy, information gain, and weighted split impurity;
+  \item explain OOB evaluation, feature importance, major hyperparameters, and limitations;
+  \item compare Decision Trees, Bagging, Random Forest, Extra Trees, and Boosting.
+\end{itemize}
+
+Useful prerequisites include Decision Trees, classification versus regression, probability, variance, and logarithms. A short recap is included where needed.
+
+\subsection{What is Ensemble Learning?}
+Ensemble learning combines predictions from multiple learned models (called \emph{base learners}) to produce one final prediction. The intuition is that a group of models can be more reliable than one unstable model, particularly when their errors are not identical.
+
+For classification, a common aggregation rule is majority voting:
+\begin{equation}
+  \hat y = \mode\{T_1(x), T_2(x), \ldots, T_M(x)\}.
+\end{equation}
+For regression, a common rule is averaging:
+\begin{equation}
+  \hat y = \frac{1}{M}\sum_{m=1}^{M} T_m(x).
+\end{equation}
+Here, $T_m(x)$ is the prediction of model $m$ for input $x$, and $M$ is the number of models.
+
+\begin{keyidea}[title=Diversity makes aggregation useful]
+Combining models is not automatically beneficial. The models should be reasonably accurate and, importantly, should not all make exactly the same errors. Diversity makes aggregation useful.
+\end{keyidea}
+
+\subsection{Three Major Ensemble Strategies}
+\begin{description}[leftmargin=2.3cm,style=nextline]
+  \item[Bagging] Models are trained independently on different bootstrap samples. Their predictions are aggregated. Random Forest is a prominent example.
+  \item[Boosting] Models are built sequentially. Each new learner is fitted to address errors or residual structure left by the current ensemble. Examples include AdaBoost and gradient boosting.
+  \item[Stacking] Predictions from multiple base models become inputs to a second-level model, often called a meta-learner.
+\end{description}
+
+\subsection{Comparisons with Related Algorithms}
+
+\subsubsection{Decision Tree vs. Bagging vs. Random Forest}
+\begin{table}[H]\centering\small
+\begin{tabularx}{0.95\textwidth}{>{\bfseries}p{3.2cm}XXX}
+\toprule
+Property & Decision Tree & Bagging & Random Forest \\
+\midrule
+Learners & One tree & Multiple base learners, often trees & Multiple trees \\
+Bootstrap samples & Not inherent & Core mechanism & Usually used in the standard version \\
+Random feature subset at each split & Not inherent & Not required & Core mechanism \\
+Aggregation & None & Voting or averaging & Voting or averaging \\
+Main benefit & Simple, interpretable rules & Variance reduction & Variance reduction plus tree decorrelation \\
+\bottomrule
+\end{tabularx}
+\caption{Conceptual comparison of Decision Trees, Bagging, and Random Forest.}\label{tab:comparison}
+\end{table}
+
+\subsubsection{Random Forest vs. Extra Trees}
+Extremely Randomized Trees (Extra Trees) also use randomized feature subsets, but they introduce additional randomness in the split thresholds. In a typical Extra Trees implementation, candidate thresholds are drawn randomly and the best among those random candidates is selected. Standard Random Forest generally searches for an optimized split threshold among candidate features.
+
+Bootstrap sampling is often disabled by default in common Extra Trees implementations, although this is configurable. Extra Trees may reduce variance further in some settings, sometimes at the cost of higher bias. Actual performance depends on the data and hyperparameters.
+
+\subsubsection{Random Forest vs. Boosting}
+Random Forest trees are trained independently and can be trained in parallel. Boosting builds learners sequentially, with later learners responding to errors, gradients, or residuals from the current ensemble. Random Forest is often a strong, low-maintenance baseline for tabular data; boosting methods can achieve excellent performance but may require more careful tuning.
+
+Examples of boosting methods include AdaBoost, Gradient Boosting, XGBoost, LightGBM, and CatBoost.
+
+
+% ==============================================================================
+\section{Mathematical Foundations \& Derivation}
+% ==============================================================================
+
+\subsection{Bootstrap Mathematics: Why Approximately 63.2\% of Observations Are Unique}
+Consider one particular observation among $N$ observations. On one draw with replacement, its probability of not being selected is $1 - 1/N$. Since there are $N$ independent draws with replacement, its probability of never being selected is
+\begin{equation}
+  P(\text{not selected}) = \left(1 - \frac{1}{N}\right)^N.
+\end{equation}
+As $N$ becomes large,
+\begin{equation}
+  \lim_{N\to\infty} \left(1 - \frac{1}{N}\right)^N = e^{-1} \approx 0.3679.
+\end{equation}
+Therefore, the probability that it appears at least once approaches
+\begin{equation}
+  \boxed{1 - e^{-1} \approx 0.6321.}
+\end{equation}
+So a standard size-$N$ bootstrap sample contains approximately $63.2\%$ distinct original observations and leaves approximately $36.8\%$ out. These are expected proportions, not exact guarantees for every sample.
+
+\subsection{Why Bagging Reduces Variance}
+
+\subsubsection{Variance Intuition}
+\begin{intuition}[title=Stabilizing unstable learners]
+A high-variance model changes its predictions substantially when the training data changes. Deep Decision Trees can be unstable: small changes in the sample may produce different splits and different predictions. Bagging trains models on different bootstrap samples and averages their predictions, smoothing out sample-specific fluctuations.
+\end{intuition}
+
+\subsubsection{Variance of an Average: Independent Models}
+Let $X_1, \ldots, X_M$ be model predictions with common variance $\sigma^2$. If the predictions are independent, then
+\begin{equation}
+  \Var\left(\frac{1}{M}\sum_{m=1}^{M} X_m\right)
+  = \frac{1}{M^2}\sum_{m=1}^{M} \Var(X_m)
+  = \frac{\sigma^2}{M}.
+\end{equation}
+Thus, under independence, averaging $M$ equally variable models reduces variance by a factor of $M$.
+
+\subsubsection{Variance with Correlated Models}
+In practice, models are often correlated. If every pair has the same correlation $\rho$, then
+\begin{equation}
+  \boxed{\Var(\bar X) = \sigma^2\left(\rho + \frac{1-\rho}{M}\right).}
+\end{equation}
+The formula can be understood by expanding the variance of a sum: there are $M$ individual variance terms and $M(M-1)$ pairwise covariance terms. With covariance $\rho\sigma^2$, division by $M^2$ gives the result.
+
+\begin{worked}[title=Effect of correlation on ensemble variance]
+Let $\sigma^2 = 100$ and $M = 10$.
+\begin{itemize}
+  \item If $\rho = 0$, then $\Var(\bar X) = 100/10 = 10$.
+  \item If $\rho = 0.8$, then $\Var(\bar X) = 100(0.8 + 0.2/10) = 82$.
+\end{itemize}
+The second ensemble benefits much less because its members make strongly related predictions.
+\end{worked}
+
+\begin{figure}[H]\centering
+\includegraphics[width=.88\linewidth]{variance_correlation.png}
+\caption{Illustration of the variance formula. As the number of models grows, variance approaches a floor determined by their correlation.}\label{fig:variance}
+\end{figure}
+
+\begin{keyidea}[title=Correlation sets the variance floor]
+The number of models matters, but diversity matters too. When models are highly correlated, adding more of them has limited benefit. Random Forest addresses this issue by adding random feature selection.
+\end{keyidea}
+
+\subsection{Bias--Variance Perspective}
+A useful conceptual decomposition of expected prediction error is
+\begin{equation}
+  \text{Expected error} \approx \text{Bias}^2 + \text{Variance} + \text{Irreducible noise}.
+\end{equation}
+This expression is exact under particular squared-error assumptions; it is a conceptual guide rather than a universal decomposition for every metric.
+
+Random Forest is especially effective at reducing variance relative to a single unstable tree by averaging many trees. Random feature selection can reduce correlation between trees. However, restricting candidate features too aggressively can increase the bias of individual trees. The design balances tree strength against diversity.
+
+\subsection{Decision Tree Split Criteria}
+This subsection reviews the classification criteria used by many Random Forest implementations. These measures quantify how mixed the class labels are within a node.
+
+\subsubsection{Gini Impurity}
+For a node $D$ containing $C$ classes, let $p_k$ be the fraction of observations belonging to class $k$. Gini impurity is
+\begin{equation}
+  \boxed{\Gini(D) = 1 - \sum_{k=1}^{C} p_k^2.}
+\end{equation}
+For two classes, it is zero when the node is pure and reaches its maximum value of $0.5$ when the classes are evenly split.
+
+\begin{worked}[title=Computing Gini impurity]
+A node contains 8 Pass and 2 Fail observations. Thus $p_{\mathrm{Pass}} = 0.8$ and $p_{\mathrm{Fail}} = 0.2$:
+\[
+\Gini(D) = 1 - (0.8^2 + 0.2^2) = 1 - (0.64 + 0.04) = 0.32.
+\]
+If the node contains 5 Pass and 5 Fail observations, its Gini impurity is
+\[
+1 - (0.5^2 + 0.5^2) = 0.5.
+\]
+The balanced node is more impure.
+\end{worked}
+
+\subsubsection{Entropy}
+Entropy measures uncertainty in the class distribution:
+\begin{equation}
+  \boxed{H(D) = -\sum_{k=1}^{C} p_k \log_2 p_k,}
+\end{equation}
+where the convention $0\log_2 0 = 0$ is used.
+
+\begin{worked}[title=Computing Entropy]
+For a pure node, the class probabilities are $1$ and $0$, giving entropy $0$. For a binary node with equal class proportions:
+\[
+H(D) = -[0.5\log_2(0.5) + 0.5\log_2(0.5)] = 1\text{ bit}.
+\]
+\end{worked}
+
+\begin{figure}[H]\centering
+\includegraphics[width=.88\linewidth]{gini_entropy.png}
+\caption{Gini impurity and entropy for a binary node as the proportion of one class changes. Both are largest at a balanced class distribution and zero at pure endpoints.}\label{fig:gini-entropy}
+\end{figure}
+
+\subsubsection{Information Gain}
+Information Gain is the reduction in entropy caused by a split on feature $A$:
+\begin{equation}
+  \IG(D, A) = H(D) - H(D \mid A),
+\end{equation}
+where the weighted child entropy is
+\begin{equation}
+  H(D \mid A) = \sum_{j=1}^{K} \frac{|D_j|}{|D|} H(D_j).
+\end{equation}
+A larger Information Gain means a larger entropy reduction for that candidate split.
+
+\begin{worked}[title=Computing Information Gain]
+A parent node contains 6 Pass and 4 Fail students. Its entropy is
+\[
+H(D) = -[0.6\log_2(0.6) + 0.4\log_2(0.4)] \approx 0.971.
+\]
+A proposed split produces two children, each with five observations:
+\begin{itemize}
+  \item Child 1: 4 Pass, 1 Fail, so $H(D_1) \approx 0.722$.
+  \item Child 2: 2 Pass, 3 Fail, so $H(D_2) \approx 0.971$.
+\end{itemize}
+The weighted child entropy is
+\[
+H(D \mid A) = \frac{5}{10}(0.722) + \frac{5}{10}(0.971) \approx 0.8465.
+\]
+Therefore,
+\[
+\IG(D, A) = 0.971 - 0.8465 \approx \boxed{0.1245\text{ bits}}.
+\]
+The split reduces entropy by about $0.1245$ bits.
+\end{worked}
+
+\begin{warningbox}[title=Gini decrease is not Information Gain]
+When a tree uses Gini impurity, it commonly evaluates the weighted reduction in Gini:
+\[
+\Delta\Gini = \Gini(D) - \sum_j \frac{|D_j|}{|D|}\Gini(D_j).
+\]
+This is analogous in purpose to Information Gain, but Information Gain specifically refers to entropy reduction. The two criteria should not be treated as the same formula. For regression trees, common split criteria are based on squared error, variance reduction, or related loss functions rather than class entropy or Gini impurity.
+\end{warningbox}
+
+
+% ==============================================================================
+\section{Algorithm \& Practical Implementation}
+% ==============================================================================
+
+\subsection{Bagging: Bootstrap Aggregating}
+
+\subsubsection{Definition and Workflow}
+Bagging stands for \textbf{Bootstrap Aggregating}. It creates multiple training datasets by sampling the original dataset with replacement, fits a separate model to each sample, and aggregates their predictions.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{bagging_pipeline.png}
+\caption{Bagging workflow: bootstrap samples are used to train independent models, whose predictions are aggregated.}\label{fig:bagging}
+\end{figure}
+
+A typical bagging procedure is:
+\begin{enumerate}
+  \item Start with a training set $D$ containing $N$ observations.
+  \item Draw a bootstrap sample of $N$ observations from $D$, with replacement.
+  \item Train one base learner on that sample.
+  \item Repeat the sampling and training process to obtain $M$ learners.
+  \item Aggregate their predictions using voting or averaging.
+\end{enumerate}
+
+\subsubsection{Sampling with Replacement}
+Sampling \emph{with replacement} means that after an observation is drawn, it is returned to the sampling pool. It can therefore be selected more than once in the same bootstrap sample, while other observations may not be selected at all.
+
+\begin{worked}[title=A concrete bootstrap sample]
+Suppose the original dataset is $D = \{A, B, C, D, E\}$. One possible bootstrap sample of five draws is
+\[
+D^* = \{A, A, C, D, E\}.
+\]
+Observation $A$ appears twice, while $B$ is absent. This is valid: the sample has five draws, not necessarily five distinct observations.
+\end{worked}
+
+\begin{figure}[H]\centering
+\includegraphics[width=.88\linewidth]{bootstrap_samples.png}
+\caption{Illustrative bootstrap samples. Repeated entries are allowed and some original observations are omitted.}\label{fig:bootstrap}
+\end{figure}
+
+\subsubsection{Classification and Regression Aggregation}
+For classification, bagging commonly uses majority voting. Some implementations average class probabilities and then select the class with the largest average probability. For regression, bagging commonly averages numerical predictions.
+
+\begin{worked}[title=Aggregating predictions]
+Five regression trees predict a house price (in lakh taka):
+\[
+50,\; 55,\; 48,\; 52,\; 45.
+\]
+The bagged prediction is
+\[
+\hat y = \frac{50 + 55 + 48 + 52 + 45}{5} = 50\text{ lakh taka}.
+\]
+For classification, if five trees vote Pass, Fail, Pass, Pass, Fail, the majority-vote prediction is Pass.
+\end{worked}
+
+\subsection{Random Forest: The Algorithm}
+
+\subsubsection{Two Sources of Randomness}
+Random Forest is an ensemble of Decision Trees that introduces two main sources of randomness:
+\begin{enumerate}
+  \item \textbf{Bootstrap randomness:} each tree is trained on a bootstrap sample of the training observations (in the standard bootstrap version).
+  \item \textbf{Feature randomness:} at each split, the tree considers only a randomly selected subset of candidate features, rather than all available features.
+\end{enumerate}
+The best split is then selected from that candidate subset using a split criterion such as Gini impurity or entropy for classification, or squared-error reduction for regression.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{random_feature_sampling.png}
+\caption{Random Forest combines bootstrap sampling with random feature candidates at tree split nodes.}\label{fig:rf}
+\end{figure}
+
+\subsubsection{Why Random Feature Selection Matters}
+Suppose one feature is overwhelmingly predictive. If every tree always considers every feature, many trees may repeatedly choose that same feature near the top of their structures. The trees can become similar, producing correlated predictions.
+
+By limiting the candidate features at each split, Random Forest encourages different trees to discover different useful patterns. This can reduce correlation and improve the effectiveness of averaging. Random feature selection does not guarantee independence, and it can sometimes make individual trees weaker; the goal is a useful balance between tree strength and diversity.
+
+Let $p$ be the total number of input features and let $m$ be the number considered at a split. Random Forest samples $m$ candidate features and chooses the best split among those candidates. A traditional heuristic is $m \approx \sqrt{p}$ for classification and a value around $p/3$ for regression. These are not universal laws. Modern software packages may use different defaults and definitions, so check the implementation's documentation.
+
+\begin{worked}[title=Candidate feature heuristic]
+If a classification dataset has $p = 16$ features, the square-root heuristic gives
+\[
+m = \sqrt{16} = 4.
+\]
+At a split, four candidate features are sampled. The algorithm evaluates possible splits among those four and chooses the best one. It does not randomly choose the final split feature without evaluation.
+\end{worked}
+
+\subsubsection{Random Forest Prediction and End-to-End Steps}
+For classification, a common rule is majority voting:
+\begin{equation}
+  \hat y = \mode\{T_1(x), T_2(x), \ldots, T_M(x)\}.
+\end{equation}
+For regression, a common rule is averaging:
+\begin{equation}
+  \hat y = \frac{1}{M}\sum_{m=1}^{M} T_m(x).
+\end{equation}
+Some implementations average class probabilities for classification before choosing the final class.
+
+\textbf{End-to-end algorithm:}
+\begin{enumerate}
+  \item Choose the number of trees $M$.
+  \item For each tree $m = 1, \ldots, M$, draw a bootstrap sample (if bootstrap sampling is enabled).
+  \item Grow a tree. At each node, randomly select a subset of candidate features.
+  \item Evaluate candidate splits using the chosen criterion and use the best candidate split.
+  \item Continue until the tree's stopping conditions are met.
+  \item Aggregate all tree predictions for a new input.
+\end{enumerate}
+
+\subsection{Worked End-to-End Mini Case Study}
+\begin{worked}[title=University pass prediction]
+Suppose a university wants to predict whether a student will pass. The training table contains $1{,}000$ rows and six features: Study Hours, Attendance, Previous GPA, Sleep Hours, Assignment Score, and Class Participation.
+
+\begin{enumerate}
+  \item \textbf{Build bootstrap samples:} For each of $200$ trees, draw $1{,}000$ rows with replacement. Each sample contains approximately $632$ distinct original rows on average, leaving approximately $368$ rows OOB.
+  \item \textbf{Grow randomized trees:} At each split, sample a subset of candidate features. If the classification square-root heuristic is used, $m \approx \sqrt{6} \approx 2.45$, so an implementation may use a nearby integer candidate count. Evaluate candidate splits using Gini or entropy and select the best among the sampled candidates.
+  \item \textbf{Predict:} For a new student, each tree predicts Pass or Fail. If $143$ of $200$ trees vote Pass and $57$ vote Fail, the forest predicts Pass by majority vote. If class probabilities are averaged instead, the final decision follows the configured class-selection rule or threshold.
+  \item \textbf{Evaluate:} Use OOB predictions as an internal estimate during development. Then evaluate the final selected model once on a held-out test set that was not used for model selection. Report metrics appropriate to the class balance and the intended use.
+\end{enumerate}
+\end{worked}
+
+
+% ==============================================================================
+\section{Practical Considerations \& Tuning}
+% ==============================================================================
+
+\subsection{Out-of-Bag (OOB) Evaluation}
+For a particular bootstrap sample, an observation that was not selected is called an \textbf{out-of-bag (OOB)} observation for that model. Since approximately $36.8\%$ of observations are left out of a size-$N$ bootstrap sample on average, each fitted tree can be evaluated on observations it did not use for training.
+
+For a training observation $i$, collect predictions only from trees whose bootstrap samples excluded observation $i$. Aggregate those predictions to obtain its OOB prediction. Repeat for observations with at least one OOB prediction.
+
+For classification, an OOB error estimate is
+\begin{equation}
+  \text{OOB error} = \frac{\text{number of incorrect OOB predictions}}{\text{number of observations with OOB predictions}}.
+\end{equation}
+For regression, an OOB metric such as mean squared error can be computed from OOB predictions:
+\begin{equation}
+  \operatorname{MSE}_{\mathrm{OOB}} = \frac{1}{N}\sum_{i=1}^{N} (y_i - \hat y_{i,\mathrm{OOB}})^2,
+\end{equation}
+assuming every observation has an OOB prediction.
+
+\begin{warningbox}[title=OOB is an internal estimate]
+OOB evaluation is an internal validation estimate, not a substitute for an untouched final test set when reporting final generalization performance. Model selection based repeatedly on OOB results can also make the OOB estimate optimistic.
+\end{warningbox}
+
+\subsection{Feature Importance}
+Feature importance attempts to quantify how much a feature contributes to a fitted model. It is useful for exploration, but it should not automatically be interpreted as causal importance.
+
+\subsubsection{Mean Decrease in Impurity (MDI)}
+MDI adds up the weighted impurity reductions from tree nodes that split on a particular feature, across all trees. The contributions are commonly normalized so the importances sum to one.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.85\linewidth]{feature_importance.png}
+\caption{Illustrative feature-importance scores. These numbers are examples, not empirical results.}\label{fig:importance}
+\end{figure}
+
+MDI can favor features with many possible split points or high cardinality. It can also distribute importance across correlated predictors in unintuitive ways.
+
+\subsubsection{Permutation Feature Importance}
+Permutation importance measures the decrease in a chosen evaluation score after the values of one feature are randomly shuffled. Shuffling breaks the relationship between that feature and the target while leaving the other columns unchanged.
+
+If a model's accuracy is $90\%$ before permutation and $65\%$ after shuffling Study Hours, the observed decrease is $25$ percentage points. If shuffling Sleep Hours changes accuracy from $90\%$ to $88\%$, the decrease is $2$ percentage points. In this example, the model relies more on Study Hours for predictive performance.
+
+Permutation importance depends on the evaluation dataset and metric. Correlated features can mask one another: if two features carry similar information, shuffling one may have little effect because the other remains available.
+
+\subsection{Hyperparameters and Model Control}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{>{\ttfamily}p{3.4cm} X X}
+\toprule
+\textbf{Parameter} & \textbf{Meaning} & \textbf{Typical effect} \\
+\midrule
+n\_estimators & Number of trees in the forest. & More trees can stabilize predictions but increase time and memory; gains eventually diminish. \\
+max\_depth & Maximum depth of each tree. & Smaller depth constrains complexity; larger depth can capture more detail but may increase variance. \\
+max\_features & Candidate features considered at each split. & Smaller values can increase diversity; larger values can make trees more similar. \\
+min\_samples\_split & Minimum number of samples required for a node to be eligible for splitting. & Larger values make trees more conservative. \\
+min\_samples\_leaf & Minimum number of samples required in a leaf. & Larger values smooth predictions and discourage tiny leaves. \\
+bootstrap & Whether bootstrap samples are used. & Controls one source of randomness and affects OOB availability. \\
+max\_samples & Number or fraction of observations drawn for each tree when sampling is used. & Smaller samples can increase diversity but may weaken individual trees. \\
+\bottomrule
+\end{tabularx}
+\caption{Common Random Forest hyperparameters. Exact defaults and behavior vary by library.}\label{tab:hyperparams}
+\end{table}
+
+\subsubsection{Practical Tuning Principles}
+\begin{itemize}
+  \item Increase the number of trees until performance stabilizes; do not assume a larger forest always improves test performance.
+  \item Tune tree depth and minimum leaf size to control individual-tree complexity.
+  \item Tune the number of candidate features to balance tree strength and diversity.
+  \item Use cross-validation or OOB estimates for model selection, and preserve a final test set for an unbiased final assessment.
+  \item Evaluate more than accuracy when classes are imbalanced; consider precision, recall, F1, ROC-AUC, PR-AUC, or task-specific costs.
+\end{itemize}
+
+\subsection{Limitations, Cautions, and Common Misconceptions}
+
+\subsubsection{Limitations and Cautions}
+\begin{enumerate}
+  \item \textbf{Interpretability:} a single tree is easier to inspect than a large forest.
+  \item \textbf{Resources:} many trees can require substantial memory and prediction time.
+  \item \textbf{Extrapolation:} conventional Random Forest regression generally predicts averages of training targets in terminal leaves and is poor at extrapolating trends beyond the training target range.
+  \item \textbf{Imbalanced classes:} majority voting can favor the dominant class; class weights, resampling, threshold selection, and suitable metrics may be needed.
+  \item \textbf{Correlated predictors:} importance scores may be split or masked across correlated features.
+  \item \textbf{Data leakage:} preprocessing and feature engineering must be fitted within the training folds during cross-validation.
+\end{enumerate}
+
+\subsubsection{Common Misconceptions}
+\begin{enumerate}
+  \item \textbf{``A bootstrap sample contains 63.2\% of the rows.''} More precisely, it contains $N$ draws and approximately $63.2\%$ distinct original observations on average.
+  \item \textbf{``Random Forest chooses a random feature as the split.''} It randomly samples candidate features, then chooses the best split among those candidates.
+  \item \textbf{``More trees always prevent overfitting.''} More trees often stabilize the forest, but they do not fix leakage, poor features, distribution shift, or a flawed evaluation design.
+  \item \textbf{``Feature importance proves causation.''} Importance describes predictive contribution under a particular model and method; it does not establish cause and effect.
+  \item \textbf{``OOB is the final test score.''} OOB is an internal estimate. A separate final test set remains valuable for honest final evaluation.
+\end{enumerate}
+
+\subsection{Applications}
+Random Forest is frequently used on structured or tabular data, including:
+\begin{itemize}
+  \item \textbf{Agriculture:} crop-yield estimation, soil-property prediction, and crop-disease classification from tabular measurements.
+  \item \textbf{Healthcare research:} exploratory risk prediction and patient stratification using properly governed, validated datasets.
+  \item \textbf{Finance:} credit-risk modeling, fraud classification, and transaction-risk scoring.
+  \item \textbf{Industrial IoT:} predictive maintenance and equipment-condition classification from sensor-derived features.
+\end{itemize}
+For high-stakes settings, performance, calibration, fairness, data quality, external validity, and the consequences of errors must be assessed carefully. A feature-importance score does not establish a causal relationship.
+
+
+% ==============================================================================
+\section{Revision Sheet \& Self-Test}
+% ==============================================================================
+
+\subsection{The Essential Formulas}
+\begin{align*}
+  \text{Bootstrap inclusion probability:}\quad & 1 - \left(1 - \frac{1}{N}\right)^N \xrightarrow{N\to\infty} 1 - e^{-1} \approx 0.6321 \\
+  \text{Independent ensemble variance:}\quad & \Var(\bar X) = \frac{\sigma^2}{M} \\
+  \text{Correlated ensemble variance:}\quad & \Var(\bar X) = \sigma^2\left(\rho + \frac{1-\rho}{M}\right) \\
+  \text{Gini impurity:}\quad & \Gini(D) = 1 - \sum_{k=1}^{C} p_k^2 \\
+  \text{Entropy:}\quad & H(D) = -\sum_{k=1}^{C} p_k \log_2 p_k \\
+  \text{Information Gain:}\quad & \IG(D, A) = H(D) - \sum_{j=1}^{K} \frac{|D_j|}{|D|} H(D_j)
+\end{align*}
+
+\subsection{Conceptual Summary \& Glossary}
+\begin{itemize}
+  \item \textbf{Bagging:} draw bootstrap samples, train independent models, aggregate predictions.
+  \item \textbf{Bootstrap:} sample with replacement; a size-$N$ sample has about $63.2\%$ unique observations on average.
+  \item \textbf{OOB:} use trees that did not train on an observation to produce an internal prediction for it.
+  \item \textbf{Random Forest:} Bagging-style trees plus random feature candidates at each split.
+  \item \textbf{MDI:} aggregate weighted impurity decreases across splits.
+  \item \textbf{Permutation importance:} measure performance decrease after shuffling a feature.
+\end{itemize}
+
+\begin{description}[leftmargin=3.4cm,style=nextline]
+  \item[Base learner] An individual model that contributes to an ensemble.
+  \item[Bootstrap sample] A sample formed by repeated draws with replacement.
+  \item[Bagging] Bootstrap Aggregating; independent learners trained on bootstrap samples and combined.
+  \item[OOB observation] An observation excluded from a particular bootstrap sample.
+  \item[Impurity] A measure of how mixed the class labels are in a node.
+  \item[Information Gain] Entropy reduction produced by a candidate split.
+  \item[Feature randomness] Random selection of candidate predictors at a tree split.
+  \item[Hyperparameter] A configuration value set before or during model selection, rather than learned as an ordinary model coefficient.
+  \item[Permutation importance] Importance estimated by shuffling a feature and measuring performance degradation.
+\end{description}
+
+\subsection{Self-Test Questions}
+Try solving these before checking the answers.
+\begin{enumerate}
+  \item A dataset has $N = 500$ observations. Approximately how many distinct observations are expected in one standard bootstrap sample of size $500$?
+  \item A single model has variance $64$. What is the variance of the average of $8$ independent models with the same variance?
+  \item Using the correlated-model formula, calculate ensemble variance when $\sigma^2 = 64$, $M = 8$, and $\rho = 0.5$.
+  \item Calculate Gini impurity for a node containing $7$ positive and $3$ negative observations.
+  \item A parent entropy is $0.90$. The weighted child entropy is $0.55$. Calculate Information Gain.
+  \item If a classification dataset has $36$ features, what is the square-root feature heuristic?
+  \item Explain why Random Forest adds feature randomness even though Bagging already uses bootstrap samples.
+  \item Explain one limitation of permutation importance when two predictors are strongly correlated.
+\end{enumerate}
+
+\subsection{Short Answers}
+\begin{enumerate}
+  \item Approximately $500(0.632) = 316$ distinct observations.
+  \item $64 / 8 = 8$.
+  \item $64[0.5 + (0.5 / 8)] = 64(0.5625) = 36$.
+  \item $1 - (0.7^2 + 0.3^2) = 1 - (0.49 + 0.09) = 0.42$.
+  \item $0.90 - 0.55 = 0.35$ bits.
+  \item $\sqrt{36} = 6$ candidate features.
+  \item Feature randomness can reduce similarity and correlation among trees, making averaging more effective.
+  \item Shuffling one feature may have little effect because the other correlated feature can still provide similar information.
+\end{enumerate}
+
+\begin{keyidea}[title=Final Mental Model]
+Bagging stabilizes high-variance learners like deep Decision Trees by averaging across bootstrap samples, while Random Forest goes one step further by subsampling candidate features at each split to decorrelate the trees. Together, bootstrap sampling and feature randomness trade a small amount of individual-tree strength for substantial ensemble variance reduction.
+\end{keyidea}
+
+\end{document}

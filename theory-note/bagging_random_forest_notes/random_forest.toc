@@ -1,0 +1,45 @@
+\contentsline {section}{\numberline {1}The Big Picture \& Motivation}{3}{section.1}%
+\contentsline {subsection}{\numberline {1.1}Learning Objectives and Prerequisites}{3}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}What is Ensemble Learning?}{3}{subsection.1.2}%
+\contentsline {subsection}{\numberline {1.3}Three Major Ensemble Strategies}{3}{subsection.1.3}%
+\contentsline {subsection}{\numberline {1.4}Comparisons with Related Algorithms}{4}{subsection.1.4}%
+\contentsline {subsubsection}{\numberline {1.4.1}Decision Tree vs. Bagging vs. Random Forest}{4}{subsubsection.1.4.1}%
+\contentsline {subsubsection}{\numberline {1.4.2}Random Forest vs. Extra Trees}{4}{subsubsection.1.4.2}%
+\contentsline {subsubsection}{\numberline {1.4.3}Random Forest vs. Boosting}{4}{subsubsection.1.4.3}%
+\contentsline {section}{\numberline {2}Mathematical Foundations \& Derivation}{4}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Bootstrap Mathematics: Why Approximately 63.2\% of Observations Are Unique}{4}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Why Bagging Reduces Variance}{5}{subsection.2.2}%
+\contentsline {subsubsection}{\numberline {2.2.1}Variance Intuition}{5}{subsubsection.2.2.1}%
+\contentsline {subsubsection}{\numberline {2.2.2}Variance of an Average: Independent Models}{5}{subsubsection.2.2.2}%
+\contentsline {subsubsection}{\numberline {2.2.3}Variance with Correlated Models}{5}{subsubsection.2.2.3}%
+\contentsline {subsection}{\numberline {2.3}Bias--Variance Perspective}{6}{subsection.2.3}%
+\contentsline {subsection}{\numberline {2.4}Decision Tree Split Criteria}{6}{subsection.2.4}%
+\contentsline {subsubsection}{\numberline {2.4.1}Gini Impurity}{6}{subsubsection.2.4.1}%
+\contentsline {subsubsection}{\numberline {2.4.2}Entropy}{7}{subsubsection.2.4.2}%
+\contentsline {subsubsection}{\numberline {2.4.3}Information Gain}{8}{subsubsection.2.4.3}%
+\contentsline {section}{\numberline {3}Algorithm \& Practical Implementation}{8}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Bagging: Bootstrap Aggregating}{8}{subsection.3.1}%
+\contentsline {subsubsection}{\numberline {3.1.1}Definition and Workflow}{8}{subsubsection.3.1.1}%
+\contentsline {subsubsection}{\numberline {3.1.2}Sampling with Replacement}{9}{subsubsection.3.1.2}%
+\contentsline {subsubsection}{\numberline {3.1.3}Classification and Regression Aggregation}{10}{subsubsection.3.1.3}%
+\contentsline {subsection}{\numberline {3.2}Random Forest: The Algorithm}{10}{subsection.3.2}%
+\contentsline {subsubsection}{\numberline {3.2.1}Two Sources of Randomness}{10}{subsubsection.3.2.1}%
+\contentsline {subsubsection}{\numberline {3.2.2}Why Random Feature Selection Matters}{11}{subsubsection.3.2.2}%
+\contentsline {subsubsection}{\numberline {3.2.3}Random Forest Prediction and End-to-End Steps}{11}{subsubsection.3.2.3}%
+\contentsline {subsection}{\numberline {3.3}Worked End-to-End Mini Case Study}{12}{subsection.3.3}%
+\contentsline {section}{\numberline {4}Practical Considerations \& Tuning}{12}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Out-of-Bag (OOB) Evaluation}{12}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Feature Importance}{13}{subsection.4.2}%
+\contentsline {subsubsection}{\numberline {4.2.1}Mean Decrease in Impurity (MDI)}{13}{subsubsection.4.2.1}%
+\contentsline {subsubsection}{\numberline {4.2.2}Permutation Feature Importance}{14}{subsubsection.4.2.2}%
+\contentsline {subsection}{\numberline {4.3}Hyperparameters and Model Control}{14}{subsection.4.3}%
+\contentsline {subsubsection}{\numberline {4.3.1}Practical Tuning Principles}{14}{subsubsection.4.3.1}%
+\contentsline {subsection}{\numberline {4.4}Limitations, Cautions, and Common Misconceptions}{14}{subsection.4.4}%
+\contentsline {subsubsection}{\numberline {4.4.1}Limitations and Cautions}{15}{subsubsection.4.4.1}%
+\contentsline {subsubsection}{\numberline {4.4.2}Common Misconceptions}{15}{subsubsection.4.4.2}%
+\contentsline {subsection}{\numberline {4.5}Applications}{15}{subsection.4.5}%
+\contentsline {section}{\numberline {5}Revision Sheet \& Self-Test}{15}{section.5}%
+\contentsline {subsection}{\numberline {5.1}The Essential Formulas}{16}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}Conceptual Summary \& Glossary}{16}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}Self-Test Questions}{17}{subsection.5.3}%
+\contentsline {subsection}{\numberline {5.4}Short Answers}{17}{subsection.5.4}%
